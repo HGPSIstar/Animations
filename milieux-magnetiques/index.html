@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Milieux magnétiques · Atelier PSI*</title>
+<style>
+:root{color:#193044;background:#edf2f2;font:16px/1.5 system-ui,sans-serif;--accent:#116b69;--ink:#193044;--rule:#d3dedd}*{box-sizing:border-box}body{margin:0}main{max-width:1280px;margin:auto;padding:28px}header{border-bottom:1px solid var(--rule);padding-bottom:18px}header p{margin:0;color:#516779;font-size:.86rem}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.04;margin:8px 0 0;letter-spacing:-.04em}h2{font-size:1.45rem;margin:0 0 .45rem}p{margin:.5rem 0 1rem}nav{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0}button,select{font:inherit;color:inherit;background:#fff;border:1px solid #aebebe;border-radius:6px;padding:.42rem .67rem}button{cursor:pointer}button[aria-pressed=true],button.active{background:var(--accent);border-color:var(--accent);color:white}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #097975;outline-offset:3px}.panel{background:#fff;border:1px solid var(--rule);border-radius:11px;padding:22px}.layout{display:grid;grid-template-columns: minmax(205px,.28fr) minmax(0,1fr);gap:22px}.controls{border-right:1px solid var(--rule);padding-right:18px}.control{margin:0 0 15px}.control label{display:block;font-weight:650;font-size:.88rem}.control output{display:block;color:var(--accent);font-variant-numeric:tabular-nums;font-size:.90rem}.control input[type=range],.control select{width:100%;accent-color:var(--accent)}.actions{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 14px}.plot{min-width:0}svg{display:block;width:100%;height:auto;background:#f9fbfb;border:1px solid #e4ebeb;border-radius:6px}svg text{font:13px system-ui,sans-serif;fill:var(--ink)}.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:10px 0}.reading{padding:9px 10px;background:#edf4f3;border-radius:6px;font-size:.79rem}.reading strong{display:block;font-size:1.08rem;font-variant-numeric:tabular-nums}.note{font-size:.87rem;color:#425867;margin:10px 0 0}details{margin-top:12px;font-size:.9rem}summary{cursor:pointer;color:var(--accent);font-weight:650}iframe{display:block;width:100%;height:780px;border:0}a{color:var(--accent)}table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:8px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--rule)}@media(max-width:750px){main{padding:12px}.panel{padding:13px}.layout{grid-template-columns:1fr;gap:10px}.controls{border-right:0;border-bottom:1px solid var(--rule);padding-right:0}.control{margin-bottom:10px}iframe{height:1150px}}
+</style></head>
+<body><main><header><p>Lycée Hoche · PSI* · H. George</p><h1>Milieux magnétiques</h1></header>
+<nav aria-label="Animations" id="nav"></nav><section id="panel" class="panel" aria-live="off"></section></main>
+<script>
+'use strict';
+const μ0=4*Math.PI*1e-7, tau=2*Math.PI;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:n}).format(x);
+const points=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pv=(x,y)=>x.toFixed(2)+','+y.toFixed(2);
+const colors={field:'#167e7a',loss:'#b75c32',phase:'#7455a0',ink:'#193044',muted:'#708891'};
+const ln=(x,y,X,Y,stroke=colors.muted,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+stroke+'" stroke-width="1.25" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+const tx=(x,y,t,anchor='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>';
+const dot=(x,y,color=colors.loss,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" />';
+const curve=(list,color=colors.field,width=2,dash='')=>'<polyline points="'+list.map(p=>pv(...p)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+const path=(d,stroke=colors.field,w=2,fill='none')=>'<path d="'+d+'" stroke="'+stroke+'" stroke-width="'+w+'" fill="'+fill+'" stroke-linecap="round" stroke-linejoin="round"/>';
+const rect=(x,y,w,h,fill='#dce7e7',stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" rx="2"/>';
+const arr=(x,y,X,Y,ink=colors.ink)=>{const a=Math.atan2(Y-y,X-x);return ln(x,y,X,Y,ink)+path('M'+pv(X,Y)+' L'+pv(X-7*Math.cos(a-.43),Y-7*Math.sin(a-.43))+' L'+pv(X-7*Math.cos(a+.43),Y-7*Math.sin(a+.43))+'Z',ink,1,ink)};
+function chart(x,y,w,h,x0,x1,y0,y1,title,xlabel,ylabel,yDigits=1){
+ const X=v=>x+(v-x0)*w/(x1-x0),Y=v=>y+h-(v-y0)*h/(y1-y0);
+ let bg=tx(x,y-12,title)+rect(x,y,w,h,'white','#dae4e4');
+ for(let i=0;i<=4;i++){
+  const xx=x0+i*(x1-x0)/4, yy=y0+i*(y1-y0)/4;
+  bg+=ln(X(xx),y,X(xx),y+h,'#e2ebeb')+tx(X(xx),y+h+16,fmt(xx,1),'middle')+
+      ln(x,Y(yy),x+w,Y(yy),'#e2ebeb')+tx(x-7,Y(yy)+4,fmt(yy,yDigits),'end');
+ }
+ if(x0<0&&x1>0)bg+=ln(X(0),y,X(0),y+h);
+ if(y0<0&&y1>0)bg+=ln(x,Y(0),x+w,Y(0));
+ bg+=tx(x+w,y+h+34,xlabel,'end')+tx(x+5,y+15,ylabel);
+ return {bg,X,Y,poly:(p,c,d)=>curve(p.map(([a,b])=>[X(a),Y(b)]),c,2,d),dot:(a,b,c)=>dot(X(a),Y(b),c)};
+}
+const modules=[
+ ['rod','Barreau droit'],['bend','Du barreau au tore'],['weiss','Domaines de Weiss'],['leak','Flux de fuite'],
+ ['rl','Résistance de la bobine'],['bh','Parcours de B(H)'],['gap','Entrefer et énergie'],
+ ['lab','TP transformateur'],['match','Adaptation d’impédance']
+];
+let active='', model={}, run=null, raf=0, cleanup=()=>{};
+function range(key,name,min,max,step,value,format=v=>fmt(v)){
+ return {key,name,min,max,step,value,format};
+}
+function select(key,name,options,value=options[0][0]){return {key,name,options,value}}
+function buttons(...pairs){return '<div class="actions">'+pairs.map(([id,text])=>'<button type="button" id="'+id+'">'+text+'</button>').join('')+'</div>'}
+function setup(title,intro,controls,render,extra='',note=''){
+ model=Object.fromEntries(controls.map(c=>[c.key,c.value]));
+ $('panel').innerHTML='<h2>'+title+'</h2><p>'+intro+'</p><div class="layout"><div class="controls">'+controls.map(c=>
+ '<div class="control"><label for="p-'+c.key+'">'+c.name+'</label>'+
+ (c.options?'<select id="p-'+c.key+'">'+c.options.map(([k,t])=>'<option value="'+k+'" '+(String(c.value)===String(k)?'selected':'')+'>'+t+'</option>').join('')+'</select>':
+ '<output id="o-'+c.key+'" for="p-'+c.key+'"></output><input type="range" id="p-'+c.key+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.value+'">')+'</div>'
+ ).join('')+extra+'</div><div class="plot"><svg id="plot" viewBox="0 0 720 410" role="img"></svg><div id="readings" class="readings"></div><div id="extra"></div><p class="note">'+note+'</p></div></div>';
+ run=()=>{
+  for(const c of controls) if(c.format) $('o-'+c.key).textContent=c.format(model[c.key]);
+  render(model);
+ };
+ for(const c of controls) $('p-'+c.key).addEventListener('input',e=>{
+  model[c.key]=c.options?e.target.value:+e.target.value;run();
+ });
+ run();
+}
+function update(k,v){model[k]=v;$('p-'+k).value=v}
+function paint(svg,desc,readings,extra=''){
+ $('plot').innerHTML='<title>'+desc+'</title>'+svg;
+ $('plot').setAttribute('aria-label',desc);
+ $('readings').innerHTML=readings.map(([label,value])=>'<div class="reading">'+label+'<strong>'+value+'</strong></div>').join('');
+ $('extra').innerHTML=extra;
+}
+const muRange=(value=3)=>range('mu','Perméabilité relative μᵣ',0,4,.1,value,v=>fmt(10**v,0));
+const unit=(u,n=2)=>v=>fmt(v,n)+' '+u;
+function loop(fn){let start;function step(now){if(start===undefined)start=now;fn((now-start)/1000);raf=requestAnimationFrame(step)}raf=requestAnimationFrame(step)}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
+function animationButton(id,fn){$(id).onclick=()=>{if(raf){stop();$(id).textContent='Animer'}else{$(id).textContent='Pause';loop(fn)}}}
+
+const GEO={length:.18,section:1e-4,N:300};
+function magnetic(mu,gap,amps=1,leakLength=.08,leakSection=4e-5,spread=false,coreLength=GEO.length){
+ const area=GEO.section,eff=spread?(Math.sqrt(area)+gap)**2:area;
+ const rCore=coreLength/(μ0*mu*area), rGap=gap/(μ0*eff), rLeak=leakLength/(μ0*leakSection);
+ const mmf=GEO.N*amps, core=mmf/(rCore+rGap), leak=mmf/rLeak, total=core+leak;
+ const B=core/area,Bg=core/eff;
+ const energyGap=.5*rGap*core**2,energyCore=.5*rCore*core**2;
+ return {core,leak,total,B,Bg,energyGap,energyCore,frac:total===0?0:leak/total};
+}
+const gridN=121, gridD=2.4/(gridN-1), metre=.04, fieldCache=new Map();
+const coord=i=>(i-(gridN-1)/2)*gridD;
+function geometry(kind,v,t=.14){
+ const length=1.85,R=v?length/v:1e6;
+ const cy=-R;
+ if(kind==='bend'){
+  const outline=points(120,u=>{const a=(u-.5)*v;return v?[R*Math.sin(a),cy+R*Math.cos(a)]:[-length/2+u*length,0]});
+  return {coil:[[0,-t-.035],[0,t+.035]],inside(x,y){
+   if(!v)return Math.abs(x)<length/2&&Math.abs(y)<t;
+   const a=Math.atan2(x,y-cy);
+   return Math.abs(a)<v/2+1e-10&&Math.abs(Math.hypot(x,y-cy)-R)<t;
+  },outline,t};
+ }
+ const halfGap=v/2,w=.58, h=.53;
+ return {coil:[[-w-t-.055,0],[-w+t+.055,0]],inside(x,y){
+  const ax=Math.abs(x),ay=Math.abs(y);
+  return ax<=w+t&&ay<=h+t&&(ax>=w-t||ay>=h-t)&&!(kind==='gap'&&x>0&&ay<halfGap);
+ },w,h,t,gap:v};
+}
+function overlap(a,b,l,r){return Math.max(0,Math.min(b,r)-Math.max(a,l))}
+function leakConductance(g,x,y,horizontal,mu){
+ const {w,h,t}=g,L=gridD;
+ const along=horizontal?x:y, across=horizontal?y:x;
+ const face=horizontal?w:h, side=horizontal?h:w;
+ const frac=(v,d)=>overlap(v-L/2,v+L/2,-d,d)/L;
+ const u=frac(along,face+t),v=frac(along,face-t);
+ const p=frac(across,side+t),q=frac(across,side-t);
+ const conductance=f=>1/(1+(mu-1)*f);
+ return 1-p+(p-q)*conductance(u)+q*conductance(u-v);
+}
+function fieldSolve(kind,variant,thick,mu){
+ const key=[kind,variant,thick,mu].join(':');
+ if(fieldCache.has(key))return fieldCache.get(key);
+ const n=gridN,N=n*n,g=geometry(kind,variant,thick);
+ const kappa=new Float64Array(N),source=new Float64Array(N);
+ const west=new Float64Array(N),north=new Float64Array(N),diag=new Float64Array(N);
+ const [p,m]=g.coil;
+ const rr=.07,ssd=[0,0],sp=new Float64Array(N),sm=new Float64Array(N);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const k=j*n+i,x=coord(i),y=coord(j);
+  kappa[k]=g.inside(x,y)?1/mu:1;
+  for(const [a,tab,id] of [[p,sp,0],[m,sm,1]]){
+   const q=((x-a[0])**2+(y-a[1])**2)/rr**2;
+   if(q<1){tab[k]=1-q;ssd[id]+=1-q;}
+  }
+ }
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const k=j*n+i,f=kappa[k];
+  if(i)west[k]=kind==='leak'?leakConductance(g,coord(i)-gridD/2,coord(j),true,mu):2*f*kappa[k-1]/(f+kappa[k-1]);
+  if(j)north[k]=kind==='leak'?leakConductance(g,coord(i),coord(j)-gridD/2,false,mu):2*f*kappa[k-n]/(f+kappa[k-n]);
+  source[k]=sp[k]/ssd[0]-sm[k]/ssd[1];
+ }
+ const ld=new Float64Array(N),lw=new Float64Array(N),ls=new Float64Array(N);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const k=j*n+i;
+  diag[k]=west[k]+north[k]+(i<n-1?west[k+1]:0)+(j<n-1?north[k+n]:0);
+  if(i===0||i===n-1||j===0||j===n-1)diag[k]+=2*kappa[k];
+  if(i)lw[k]=-west[k]/ld[k-1];if(j)ls[k]=-north[k]/ld[k-n];
+  ld[k]=Math.sqrt(diag[k]-lw[k]**2-ls[k]**2);
+ }
+ const a=new Float64Array(N),r=source.slice(),d=new Float64Array(N),z=new Float64Array(N),Ad=new Float64Array(N);
+ let old=0,error=Infinity;
+ for(let h=0;h<700;h++){
+  for(let k=0;k<N;k++)z[k]=(r[k]-(lw[k]?lw[k]*z[k-1]:0)-(ls[k]?ls[k]*z[k-n]:0))/ld[k];
+  let e=0;
+  for(let k=N-1;k>=0;k--){
+   z[k]=(z[k]-(lw[k+1]?lw[k+1]*z[k+1]:0)-(ls[k+n]?ls[k+n]*z[k+n]:0))/ld[k];e+=r[k]*z[k];
+  }
+  error=Math.sqrt(e);
+  if(error<1e-8)break;
+  const beta=h?e/old:0;old=e;
+  for(let k=0;k<N;k++)d[k]=z[k]+beta*d[k];
+  let curv=0;
+  for(let k=0;k<N;k++){
+   Ad[k]=diag[k]*d[k]-(west[k]?west[k]*d[k-1]:0)-(west[k+1]?west[k+1]*d[k+1]:0)
+    -(north[k]?north[k]*d[k-n]:0)-(north[k+n]?north[k+n]*d[k+n]:0);curv+=d[k]*Ad[k];
+  }
+  const alpha=e/curv;
+  for(let k=0;k<N;k++){a[k]+=alpha*d[k];r[k]-=alpha*Ad[k];}
+ }
+ if(!(error<1e-7))throw Error('Le calcul de champ 2D n’a pas convergé.');
+ // The domains and excitation have an exact reflection symmetry in these cases.
+ let symmetryError=0;
+ if(kind!=='bend'||variant===0){
+  let scale=0;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const k=j*n+i,l=(n-1-j)*n+i;
+   symmetryError=Math.max(symmetryError,Math.abs(a[k]-(kind==='bend'?-a[l]:a[l])));
+   scale=Math.max(scale,Math.abs(a[k]));
+  }
+  symmetryError/=Math.max(scale,1e-14);
+  for(let j=0;j<(n-1)/2;j++)for(let i=0;i<n;i++){
+   const k=j*n+i,l=(n-1-j)*n+i,mean=(a[k]+(kind==='bend'?-a[l]:a[l]))/2;
+   a[k]=mean;a[l]=(kind==='bend'?-mean:mean);
+  }
+  if(kind==='bend')a.fill(0,((n-1)/2)*n,((n-1)/2+1)*n);
+ }
+ const field={a,g,kappa,error,symmetryError,mu};
+ if(fieldCache.size>=24)fieldCache.delete(fieldCache.keys().next().value);
+ fieldCache.set(key,field);
+ return field;
+}
+function mapView(x,y,w,h,cx=0,cy=0,scale=115){
+ return {x,y,w,h,X:a=>x+w/2+(a-cx)*scale,Y:b=>y+h/2-(b-cy)*scale,s:scale};
+}
+function contours(field,v,zoom=false,uniformLevels=uniformFieldLevels(field).levels){
+ const n=gridN,a=field.a;
+ const levels=uniformLevels;
+ const lowX=(v.x-v.X(0))/v.s, highX=(v.x+v.w-v.X(0))/v.s;
+ const lowY=(v.Y(0)-v.y-v.h)/v.s, highY=(v.Y(0)-v.y)/v.s;
+ const col0=clamp(Math.floor((lowX+1.2)/gridD),0,n-2),col1=clamp(Math.ceil((highX+1.2)/gridD),1,n-1);
+ const row0=clamp(Math.floor((lowY+1.2)/gridD),0,n-2),row1=clamp(Math.ceil((highY+1.2)/gridD),1,n-1);
+ let main='',outer='', arrows=''; const drawn=[];
+ for(let j=row0;j<row1;j++)for(let i=col0;i<col1;i++){
+  const k=j*n+i,xx=coord(i),yy=coord(j);
+  const corners=[a[k],a[k+1],a[k+n+1],a[k+n]],lo=Math.min(...corners),hi=Math.max(...corners);
+  const offsets=[[0,0],[1,0],[1,1],[0,1]];
+  for(const q of levels){
+   if(q<=lo||q>=hi)continue;
+   const hits=[];
+   for(let p=0;p<4;p++){
+    const t=(p+1)%4,vp=corners[p],vt=corners[t];
+    if((vp>=q)===(vt>=q))continue;
+    const f=(q-vp)/(vt-vp);
+    hits.push([xx+gridD*(offsets[p][0]+f*(offsets[t][0]-offsets[p][0])),yy+gridD*(offsets[p][1]+f*(offsets[t][1]-offsets[p][1]))]);
+   }
+   if(hits.length===4&&(corners.reduce((a,b)=>a+b)/4>=q)===(corners[0]>=q))hits.push(hits.shift());
+   for(let p=0;p<hits.length;p+=2){
+    const [x,y]=hits[p],[X,Y]=hits[p+1],dx=v.X(x),dy=v.Y(y);
+    const seg='M'+pv(dx,dy)+'L'+pv(v.X(X),v.Y(Y));
+    if(field.g.inside((x+X)/2,(y+Y)/2))main+=seg;else outer+=seg;
+    if(!zoom&&(i*2+j*3)%23===0&&drawn.every(([u,w])=>Math.hypot(dx-u,dy-w)>29)){
+     const bx=corners[2]+corners[3]-corners[0]-corners[1],by=-(corners[1]+corners[2]-corners[0]-corners[3]);
+     const len=Math.hypot(bx,by);
+     if(len>1e-10){drawn.push([dx,dy]);arrows+=arr(dx-bx/len*2,dy+by/len*2,dx+bx/len*4,dy-by/len*4,colors.field);}
+    }
+   }
+  }
+ }
+ return path(outer,'#39978e',zoom?1.12:.9)+path(main,'#176460',zoom?1.3:1.04)+arrows;
+}
+function fieldPicture(field,v,id,{bend=false,heat=false,zoom=false,uniformLevels=undefined}={}){
+ const g=field.g;let shape='';
+ if(bend){
+  shape=curve(g.outline.map(([x,y])=>[v.X(x),v.Y(y)]),'#becace',2*g.t*v.s);
+ }else{
+  const {w,h,t,gap}=g;
+  const piece=(a,b,c,d)=>rect(v.X(a),v.Y(d),(b-a)*v.s,(d-c)*v.s,'#c7d1d4','#9daeb4');
+  shape=piece(-w-t,w+t,h-t,h+t)+piece(-w-t,w+t,-h-t,-h+t)+
+   piece(-w-t,-w+t,-h+t,h-t)+piece(w-t,w+t,gap/2,h-t)+piece(w-t,w+t,-h+t,-gap/2);
+ }
+ if(heat)shape+=heatMap(field,v);
+ const wind=g.coil.map(([x,y],j)=>{
+  return points(4,k=>{
+   const dx=bend?(k-.5)*.11:0,dy=bend?0:(k-.5)*.15;
+   const X=v.X(x+dx),Y=v.Y(y+dy);
+   return '<circle cx="'+X+'" cy="'+Y+'" r="4.25" fill="#fff5ed" stroke="#b75c32"/>'+
+     (j?ln(X-2,Y-2,X+2,Y+2,colors.loss)+ln(X+2,Y-2,X-2,Y+2,colors.loss):dot(X,Y,colors.loss,1.35));
+  }).join('');
+ }).join('');
+ return '<defs><clipPath id="'+id+'"><rect x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'"/></clipPath></defs>'+
+  rect(v.x,v.y,v.w,v.h,'#fff','#d6e1e2')+
+  '<g clip-path="url(#'+id+')">'+shape+contours(field,v,zoom,uniformLevels)+wind+'</g>';
+}
+function energyAt(field,i,j,amps){
+ const n=gridN,k=j*n+i,a=field.a;
+ const factor=μ0*300*amps/(2*gridD*metre);
+ const bx=(a[k+n]-a[k-n])*factor,by=(a[k-1]-a[k+1])*factor;
+ return {bx,by,w:(bx*bx+by*by)*field.kappa[k]/(2*μ0)};
+}
+function heatColor(q){
+ const t=clamp((Math.log10(Math.max(q,1e-4))+4)/4,0,1);
+ return 'hsl('+(211-183*t)+' '+(60+25*t)+'% '+(92-40*t)+'%)';
+}
+function heatMap(field,v){
+ const a=v.s*gridD;
+ let ref=0,str='';
+ for(let j=1;j<gridN-1;j++)for(let i=1;i<gridN-1;i++){
+  if(Math.abs(coord(j))<field.g.gap/2&&Math.abs(coord(i)-field.g.w)<field.g.t){
+   ref=Math.max(ref,energyAt(field,i,j,1).w);
+  }
+ }
+ for(let j=1;j<gridN-1;j++)for(let i=1;i<gridN-1;i++){
+  const x=v.X(coord(i)),y=v.Y(coord(j));
+  if(x<v.x||x>v.x+v.w||y<v.y||y>v.y+v.h)continue;
+  const w=energyAt(field,i,j,1).w;
+  str+=rect(x-a/2,y-a/2,a+.4,a+.4,heatColor(w/Math.max(ref,1e-15)));
+ }
+ return str;
+}
+function leakCut(field){
+ const {w,t}=field.g,n=gridN,row=(n-1)/2;
+ const a=field.a,mid=(n-1)/2,mu=field.mu;
+ const out=[];
+ for(let i=mid;i<n-1;i++){
+  const x=coord(i),X=coord(i+1),f=overlap(x,X,w-t,w+t)/gridD;
+  const delta=a[row*n+i]-a[row*n+i+1];
+  out.push({delta,f,weight:mu*f/(1+(mu-1)*f),x:(Math.max(x,w-t)+Math.min(X,w+t))/2});
+ }
+ return out;
+}
+function fluxSplit(field){
+ const cut=leakCut(field);
+ const sign=Math.sign(cut.reduce((a,b)=>a+b.delta*b.weight,0))||1;
+ let core=0,air=0;
+ for(const {delta,weight} of cut){
+  const f=Math.max(0,delta*sign);
+  core+=weight*f;air+=(1-weight)*f;
+ }
+ return {core,air,ratio:air/(core||1)};
+}
+function bend(){
+ setup('Du barreau rectiligne au tore','Courbe le même noyau autour de la bobine et observe le trajet de retour du champ.',
+ [range('angle','Angle du noyau',0,360,3,159,unit('°',0)),muRange(2.5)],
+ ({angle,mu})=>{
+  const a=angle*Math.PI/180,field=fieldSolve('bend',a,.095,10**mu),v=mapView(31,53,658,313,0,0,151);
+  const chord=a?2*1.85*Math.sin(a/2)/a:1.85;
+  const {levels}=uniformFieldLevels(field);
+  paint(tx(33,38,'Lignes de B · coupe 2D')+fieldPicture(field,v,'bend-main',{bend:true,uniformLevels:levels})+
+   tx(35,393,'⊙ ⊗ Enroulement vu en coupe, au milieu du noyau'),
+   'Champ du barreau cintré',[['Distance entre les extrémités',fmt(1000*metre*chord,1)+' mm'],['Perméabilité relative',fmt(10**mu,0)]]);
+ },buttons(['open','Barreau droit'],['closed','Fermer le tore']),'Calcul magnétostatique 2D à perméabilité linéaire et longueur constante. Deux lignes voisines délimitent le même flux dans toute la coupe. Le pas est recalculé après chaque réglage, donc l’espacement se compare à réglage fixé.');
+ $('open').onclick=()=>{update('angle',0);run()};
+ $('closed').onclick=()=>{update('angle',360);run()};
+}
+function uniformFieldLevels(field, targetStep=0, count=54){
+ const lo=Math.min(...field.a),hi=Math.max(...field.a);
+ // One flux increment in air and iron, with a bound on drawing density.
+ const step=Math.max(targetStep,(hi-lo)/count);
+ const levels=[];
+ for(let k=Math.ceil(lo/step-.5);(k+.5)*step<hi;k++)levels.push((k+.5)*step);
+ return {levels,step};
+}
+function uniformLeakLevels(field){
+ return uniformFieldLevels(field,fluxSplit(field).core/13,74);
+}
+function leakProfileValues(field){
+ const {w,t}=field.g,mu=field.mu;
+ const scale=1000*μ0*300*.065/(gridD*metre);
+ // Reconstruct the derivative on the iron part of a crossing link.
+ const edges=leakCut(field).filter(({f})=>f>1e-8).map(({x,delta,f})=>
+  [x,scale*Math.abs(delta)*mu/(1+(mu-1)*f)]);
+ return points(12,u=>{
+  const x=w+t*(1.6*u-.8);
+  const j=edges.findIndex(p=>p[0]>=x);
+  if(j<=0)return [1000*metre*x,edges[j===0?0:edges.length-1][1]];
+  const [a,y]=edges[j-1],[b,z]=edges[j];
+  return [1000*metre*x,y+(z-y)*(x-a)/(b-a)];
+ });
+}
+function leakProfile(field){
+ const values=leakProfileValues(field);
+ const lo=Math.min(...values.map(p=>p[1])),hi=Math.max(...values.map(p=>p[1]));
+ const pad=Math.max((hi-lo)*.22,hi*.0002,1e-6);
+ const digits=clamp(Math.ceil(-Math.log10(Math.max((hi-lo+2*pad)/4,1e-7)))+1,1,6);
+ const c=chart(87,45,581,126,values[0][0],values.at(-1)[0],lo-pad,hi+pad,
+  'B dans le fer, le long de la coupe','Distance au centre du tore (mm)','B (mT)',digits);
+ const svg=c.bg+c.poly(values,colors.field)+values.map(([x,y])=>c.dot(x,y,colors.field)).join('')+
+  tx(87,225,'Côté intérieur')+tx(668,225,'Côté extérieur','end');
+ return '<svg viewBox="0 0 720 240" role="img" aria-label="Profil de B à travers le fer, de l’intérieur vers l’extérieur">'+svg+'</svg>'+
+  '<p class="note">Le graphe est agrandi sur la plage de B dans le fer. Les points sont pris aux mêmes positions relatives dans le fer quand sa section change. Le calcul tient compte de la fraction de maille occupée par le fer au voisinage des interfaces.</p>';
+}
+function leak(){
+ setup('Flux de fuite autour du tore fermé','Compare le flux dans le fer et celui qui traverse la même coupe dans l’air, dans le sens du flux utile.',
+ [muRange(2),range('section','Section du noyau',70,190,10,110,unit('mm²',0))],
+ ({mu,section})=>{
+  const depth=.01,t=(section*1e-6/depth)/(2*metre);
+  const f=fieldSolve('leak',0,t,10**mu),v=mapView(28,55,390,310,0,0,145),z=mapView(440,55,245,310,.53,0,278);
+  const cut=(v)=>ln(v.X(0),v.Y(0),Math.min(v.x+v.w,v.X(1.2)),v.Y(0),colors.loss,'4 4');
+  const q=fluxSplit(f),factor=μ0*300*.065*depth*1e6;
+  const {levels,step}=uniformLeakLevels(f);
+  paint(tx(30,40,'Vue globale · bobine sur le côté gauche')+tx(440,40,'Zoom sur la coupe de mesure')+
+   fieldPicture(f,v,'leak-main',{uniformLevels:levels})+cut(v)+fieldPicture(f,z,'leak-zoom',{zoom:true,uniformLevels:levels})+cut(z)+tx(31,392,'⊙ ⊗ Bobine · trait pointillé : coupe de mesure'),
+   'Champ et flux de fuite du tore fermé',[['Φ dans le fer',fmt(factor*q.core,3)+' µWb'],['Φ de fuite',fmt(factor*q.air,3)+' µWb'],['Φ fuite / Φ fer',fmt(100*q.ratio,2)+' %'],['Flux entre deux lignes',fmt(factor*step,4)+' µWb']],leakProfile(f));
+ },'','Coupe 2D avec une profondeur de 10 mm. Le trait pointillé représente la demi-coupe à droite, du centre du tore jusqu’au bord extérieur du domaine de calcul. On intègre sur cette coupe la composante de B normale au trait, dans le sens du flux du noyau. La portion dans le fer donne Φ noyau. Les deux portions dans l’air, avant et après le fer, donnent Φ fuite. Les lignes qui recoupent la coupe en sens inverse ne sont pas comptées. Le rapport est un indicateur sur cette coupe. Deux lignes consécutives délimitent le même flux partout dans les deux vues. Des lignes plus rapprochées indiquent donc un champ plus intense. Une fuite très faible peut rester en dessous d’un intervalle et être visible dans le résultat chiffré.');
+}
+function gap(){
+ setup('Entrefer, lignes de champ et énergie','Change la largeur de l’entrefer et μᵣ. Dans le zoom, compare le champ au milieu des faces et près des bords.',
+ [range('e','Largeur de l’entrefer',.8,9.6,.8,2.4,unit('mm',1)),muRange(2.5),range('i','Courant imposé',.02,.2,.01,.06,unit('A')),
+  select('view','Zoom',[['field','Lignes de champ'],['energy','Lignes et densité d’énergie']]),
+  select('probe','Points de mesure',[['hide','Masquer les repères'],['show','Montrer les repères A et C']])],
+ ({e,mu,i,view,probe})=>{
+  const f=fieldSolve('gap',e/1000/metre,.135,10**mu);
+  const {levels}=uniformFieldLevels(f);
+  const v=mapView(28,57,330,303,0,0,137),z=mapView(381,57,310,303,.59,0,465);
+  let eg=0,ef=0,count=0,mean=0;
+  const volume=(gridD*metre)**2*.01;
+  for(let j=1;j<gridN-1;j++)for(let k=1;k<gridN-1;k++){
+   const x=coord(k),y=coord(j),value=energyAt(f,k,j,i);
+   if(f.g.inside(x,y))ef+=value.w*volume;
+   if(Math.abs(y)<f.g.gap/2&&Math.abs(x-.58)<.135){eg+=value.w*volume;mean+=Math.abs(value.by);count++;}
+  }
+  const row=(gridN-1)/2,col=Math.round((.58+1.2)/gridD),sample=energyAt(f,col,row,i);
+  const edgeI=Math.round((.66+1.2)/gridD);
+  const edgeJ=Math.floor((f.g.gap/2+1.2)/gridD-1.001);
+  const canMeasure=edgeJ>row;
+  const edge=canMeasure?energyAt(f,edgeI,edgeJ,i):null;
+  const tilt=edge?Math.atan2(Math.abs(edge.bx),Math.abs(edge.by))*180/Math.PI:0;
+  const dx=1000*metre*(coord(edgeI)-.58);
+  const distance=1000*metre*(f.g.gap/2-coord(edgeJ));
+  const probeText='<p class="note"><strong>C</strong> est le centre de l’entrefer. '+
+   (edge?'Le point <strong>A</strong> est dans l’air, à '+fmt(distance,2)+' mm sous la face supérieure et à '+fmt(dx,1)+' mm vers l’extérieur du tore par rapport à C. L’angle est pris entre B et la normale à la face (verticale sur la coupe).':
+   'L’entrefer est trop étroit pour placer le point A près d’une face, hors du plan médian, avec ce maillage.')+'</p>';
+  const labels=probe==='show'?dot(z.X(.58),z.Y(0),colors.loss,3.8)+tx(z.X(.58)-13,z.Y(0)+18,'C')+
+   (edge?dot(z.X(coord(edgeI)),z.Y(coord(edgeJ)),colors.phase,3.8)+tx(z.X(coord(edgeI))+8,z.Y(coord(edgeJ))-6,'A'):''):'';
+  const midplane=ln(z.x,z.Y(0),z.x+z.w,z.Y(0),'#758b91','5 6');
+  const legendHeat='<div class="readings">'+[.0001,.001,.01,.1,1].map(q=>
+   '<div class="reading" style="border-top:5px solid '+heatColor(q)+'">'+fmt(100*q,2)+' %</div>').join('')+'</div>';
+  paint(tx(29,40,'Vue globale de la bobine et du noyau')+tx(382,40,'Zoom sur les faces du ferro')+
+   fieldPicture(f,v,'gap-main',{uniformLevels:levels})+fieldPicture(f,z,'gap-zoom',{heat:view==='energy',zoom:true,uniformLevels:levels})+midplane+labels+
+   tx(31,391,view==='energy'?'Densité d’énergie relative au maximum entre les faces':'Pointillé : plan médian entre les deux faces'),
+   'Champ calculé au voisinage de l’entrefer',[['B normal moyen dans l’entrefer',fmt(1000*mean/count,1)+' mT'],['B au centre de l’entrefer (C)',fmt(1000*Math.hypot(sample.bx,sample.by),1)+' mT'],['Angle avec la normale au point A',edge?fmt(tilt,1)+'°':'— à ce pas de maillage'],['E dans le noyau',fmt(ef*1000,3)+' mJ'],['E entre les faces',fmt(eg*1000,3)+' mJ']],(view==='energy'?legendHeat:'')+probeText);
+ },'','Champ calculé sur un maillage 2D au pas de 0,8 mm. L’énergie est intégrée dans le fer et dans le volume compris entre les faces. La couleur indique w / wmax, où wmax est le maximum entre les faces pour la configuration choisie. Le facteur I² s’élimine dans ce rapport. Le plan médian est un plan de symétrie du modèle. Les deux vues utilisent les mêmes niveaux à pas uniforme. Des lignes plus rapprochées indiquent un champ plus intense à réglage et échelle fixés. Pour comparer différents réglages, lire les valeurs de B. Aux interfaces sans courant libre, B normal et H tangentiel sont continus. À champ interne borné et pour un flux traversant la face, B tangentiel côté air tend vers zéro lorsque μᵣ augmente. L’évasement reste visible en dehors de la face et dans l’entrefer. <a href="https://ocw.mit.edu/courses/res-6-001-electromagnetic-fields-and-energy-spring-2008/d4860fdc85d667828060e6d72e49a62f_09.pdf#page=34">Conditions de passage, MIT</a>.');
+}
+
+</script>
+<script>
+function legend(x,y,name,ink,dash=''){
+ return '<line x1="'+x+'" y1="'+y+'" x2="'+(x+26)+'" y2="'+y+'" stroke="'+ink+'" stroke-width="2.5" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>'+tx(x+32,y+4,name);
+}
+function rl(){
+ setup('Quand peut-on négliger la résistance de la bobine ?','À tension sinusoïdale donnée, suis les tensions efficaces aux bornes de la résistance et de l’inductance.',
+ [range('f','Fréquence',-1,3,.025,1.3,v=>fmt(10**v,2)+' Hz'),range('r','Résistance de l’enroulement',1,40,.5,10,unit('Ω')),range('l','Inductance',10,500,5,120,unit('mH',0))],
+ ({f,r,l})=>{
+  const F=10**f,L=l/1000,X=tau*F*L,ratio=X/Math.hypot(r,X),fc=r/(tau*L),theta=Math.atan2(X,r);
+  const c=chart(66,72,590,251,-1,3,0,1.05,'Tensions efficaces rapportées à la tension appliquée U','log₁₀(f / Hz)','');
+  const response=(isL)=>points(180,t=>{const j=-1+4*t,x=tau*10**j*L;return [j,(isL?x:r)/Math.hypot(r,x)]});
+  const svg=c.bg+c.poly(response(true),colors.field)+c.poly(response(false),colors.loss,'6 4')+
+   ln(c.X(f),72,c.X(f),323,colors.muted,'3 4')+c.dot(f,ratio,colors.field)+c.dot(f,r/Math.hypot(r,X),colors.loss)+
+   legend(67,381,'Uₗ / U · fraction qui fait varier le flux',colors.field)+legend(409,381,'Uᵣ / U',colors.loss,'6 4');
+  paint(svg,'Tensions inductive et résistive en fonction de la fréquence',[['f de transition',fmt(fc)+' Hz'],['ωL / R',fmt(X/r)],['Flux / flux idéal',fmt(100*ratio,1)+' %'],['Déphasage de uₗ sur u',fmt((Math.PI/2-theta)*180/Math.PI,1)+'°']]);
+ },'','Modèle u = Ri + L di/dt. Les tensions s’ajoutent en phaseurs : U² = Uᵣ² + Uₗ². Sans résistance, toute la tension serait inductive.');
+}
+function walls(){
+ return Array.from({length:288},(_,i)=>({pin:.016+.61*(i+.5)/288,s:.075+.045*Math.sin(i*1.77),x:0}));
+}
+function moveWalls(states,H){
+ let sum=0;
+ for(const d of states){
+  d.x=clamp(d.x,H-d.pin,H+d.pin);
+  sum+=Math.tanh(d.x/d.s);
+ }
+ return sum/states.length;
+}
+function clipCell(poly,nx,ny,q){
+ const inner=([x,y])=>nx*x+ny*y-q;
+ const out=[];
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],u=inner(a),v=inner(b);
+  if(u<=0)out.push(a);
+  if((u<=0)!==(v<=0)){const t=u/(u-v);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}
+ }
+ return out;
+}
+function polygonArea(poly){
+ return Math.abs(poly.reduce((s,p,i)=>{const a=poly[(i+1)%poly.length];return s+p[0]*a[1]-p[1]*a[0];},0))/2;
+}
+const grainCells=(()=>{
+ const seeds=points(14,i=>{
+  const j=Math.round(14*i);return [464+j%4*59+10*Math.sin(j*3),105+Math.floor(j/4)*63+12*Math.sin(j*1.7)];
+ });
+ return seeds.map(([x,y],j)=>{
+  let poly=[[435,79],[683,79],[683,330],[435,330]];
+  seeds.forEach(([u,v],k)=>{if(j!==k)poly=clipCell(poly,u-x,v-y,(u*u+v*v-x*x-y*y)/2);});
+  return {poly,theta:.82*Math.sin(j*1.59),area:polygonArea(poly)};
+ });
+})();
+function grainPath(poly,fill){
+ if(poly.length<3)return '';
+ return path('M'+poly.map(p=>pv(...p)).join(' L')+' Z','#61747b',.85,fill);
+}
+function wallMosaic(states){
+ let svg='';
+ for(let j=0;j<grainCells.length;j++){
+  const {poly,theta,area}=grainCells[j],nx=Math.cos(theta),ny=Math.sin(theta);
+  const local=states.filter((_,k)=>k%grainCells.length===j);
+  const frac=.5+.5*local.reduce((t,d)=>t+Math.tanh(d.x/d.s),0)/local.length;
+  const vals=poly.map(([x,y])=>nx*x+ny*y);
+  let min=Math.min(...vals),max=Math.max(...vals);
+  for(let n=0;n<22;n++){
+   const q=(min+max)/2;
+   if(polygonArea(clipCell(poly,nx,ny,q))<frac*area)min=q;else max=q;
+  }
+  const q=(min+max)/2,plus=clipCell(poly,nx,ny,q),minus=clipCell(poly,-nx,-ny,-q);
+  svg+=grainPath(minus,'#f3d9cb')+grainPath(plus,'#c7e9e5');
+  for(const [p,sign] of [[plus,1],[minus,-1]]){
+   const f=polygonArea(p);if(f<155)continue;
+   const x=p.reduce((a,v)=>a+v[0],0)/p.length,y=p.reduce((a,v)=>a+v[1],0)/p.length;
+   const d=Math.min(9,Math.sqrt(f)*.29);
+   svg+=arr(x-d*sign,y,x+d*sign,y,sign>0?colors.field:colors.loss);
+  }
+ }
+ return svg;
+}
+function weiss(){
+ const states=walls();
+ let modeShown='',last=0;
+ const tracks=[];
+ function excitation(t,mode){
+  if(mode==='first')return t<=1.4?.99*t/1.4:.99*Math.cos((t-1.4)*tau/2.5);
+  if(mode==='cycle')return .99*Math.cos(t*tau/2.5);
+  return .99*Math.exp(-t*.92)*Math.cos(t*tau/.83);
+ }
+ const virgin=(()=>{const a=walls();return points(160,t=>[t,.85*moveWalls(a,t)+.16*t]);})();
+ setup('Domaines de Weiss et mouvement des parois','Les contours gris représentent les grains. Dans chacun, le déplacement de la paroi fait grandir le domaine favorisé.',
+ [select('mode','Séquence',[['first','Première aimantation puis cycle'],['cycle','Cycle majeur'],['demag','Désaimantation oscillante']]),
+  range('time','Temps de la séquence',0,7,.01,0,unit('s')),range('speed','Vitesse de lecture',.10,1.5,.05,.35,v=>'× '+fmt(v))],
+ ({mode,time})=>{
+  const c=chart(56,58,345,286,-1.05,1.05,-1.12,1.12,'Etat magnétique','H normé','B normé');
+  if(mode!==modeShown||time<last||!time){modeShown=mode;last=0;tracks.length=0;states.splice(0,states.length,...walls());}
+  const dt=time-last,steps=Math.max(1,Math.ceil(dt/.005));
+  if(dt>0||tracks.length===0)for(let k=1;k<=steps;k++){
+   const h=excitation(last+dt*k/steps,mode);
+   const m=moveWalls(states,h);
+   tracks.push([h,.85*m+.16*h]);
+  }
+  last=time;
+  const [H,B]=tracks.at(-1),M=(B-.16*H)/.85;
+  let svg=c.bg+(mode==='first'?c.poly(virgin,colors.muted,'3 4'):'')+c.poly(tracks,colors.field)+c.dot(H,B)+tx(436,58,'Domaines et frontières des grains')+wallMosaic(states);
+  svg+=legend(435,359,'Aimantation vers la droite',colors.field)+legend(435,384,'Aimantation vers la gauche',colors.loss);
+  paint(svg,'Déplacement des parois dans les grains et évolution de B(H)',[['Excitation H',fmt(H,3)],['Aimantation M',fmt(M,3)],['Champ B',fmt(B,3)],['Volume orienté vers la droite',fmt((1+M)*50,1)+' %']]);
+ },buttons(['play','Lire'],['reset','Recommencer']),'Les grains polygonaux et les parois sont une représentation pédagogique. Le mouvement des parois suit un modèle de 288 seuils d’épinglage distribués. La lecture commence au ralenti, s’arrête en fin de séquence et peut reprendre au point où elle a été mise en pause.');
+ function halt(){stop();$('play').textContent='Lire'}
+ $('p-mode').addEventListener('change',()=>{halt();update('time',0);run()});
+ $('reset').onclick=()=>{halt();update('time',0);run()};
+ $('play').onclick=()=>{
+  if(raf){halt();return;}
+  if(model.time>=7){update('time',0);run();}
+  $('play').textContent='Pause';
+  let lastFrame,position=model.time;
+  function next(stamp){
+   if(lastFrame!==undefined)position=Math.min(7,position+(stamp-lastFrame)/1000*model.speed);
+   lastFrame=stamp;
+   update('time',position);run();
+   if(position<7)raf=requestAnimationFrame(next);else halt();
+  }
+  raf=requestAnimationFrame(next);
+ };
+ $('p-time').addEventListener('input',halt);
+}
+
+
+function magneticBranch(H,up,hc){
+ const a=2.8, shift=up?hc:-hc;
+ const lower=Math.tanh(a*(-1-shift)),upper=Math.tanh(a*(1-shift));
+ return .12*H+.88*(2*(Math.tanh(a*(H-shift))-lower)/(upper-lower)-1);
+}
+function inverseBranch(B,up,hc){
+ let a=-1,b=1;
+ for(let j=0;j<40;j++){const h=(a+b)/2;if(magneticBranch(h,up,hc)<B)a=h;else b=h}
+ return (a+b)/2;
+}
+function bh(){
+ const flux=t=>Math.sin(t),voltage=t=>Math.cos(t);
+ const turn=phase=>phase*Math.PI/180;
+ const current=(phase,hc)=>{
+  const t=turn(phase);
+  return inverseBranch(flux(t),voltage(t)>=0,hc);
+ };
+ const samplePhase=points(300,k=>360*k);
+ const cycle='#2a5c9a', guide='#a54328';
+ setup('Parcours du cycle B(H)','Suis le trait orange du flux vers le cycle, puis la droite à 45° jusqu’au graphe du courant.',
+ [range('phase','Phase du flux',0,360,1,55,unit('°',0)),
+  range('coerc','Décalage des branches du cycle',0,.38,.01,.17)],
+ ({phase,coerc})=>{
+  const t=turn(phase),B=flux(t),U=voltage(t),I=current(phase,coerc);
+  // Shared ordinate for flux/B, shared abscissa for i/H and unit slopes on the transfer panel.
+  const a=chart(66,54,300,145,0,360,-1.12,1.12,'Tension et flux','phase (°)','');
+  const b=chart(66,268,300,163,0,360,-1.12,1.12,'Tension et courant','phase (°)','');
+  const c=chart(474,54,163,145,-1.12,1.12,-1.12,1.12,'Cycle magnétique','i / H normé','');
+  const d=chart(474,268,163,163,-1.12,1.12,-1.12,1.12,'Report à 45°','i lu sur le cycle','');
+  const polyU=samplePhase.map(p=>[p,voltage(turn(p))]);
+  const polyFlux=samplePhase.map(p=>[p,flux(turn(p))]);
+  const polyI=samplePhase.map(p=>[p,current(p,coerc)]);
+  const builtI=polyI.filter(([p])=>p<phase).concat([[phase,I]]);
+  const xTime=a.X(phase),yFlux=a.Y(B),xCycle=c.X(I),yCurrent=b.Y(I);
+  const marker='<defs><marker id="bh-guide-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="'+guide+'"/></marker></defs>';
+  function projection(x,y,X,Y,label){
+   return '<path data-bh-guide="'+label+'" d="M'+pv(x,y)+' L'+pv(X,Y)+'" fill="none" stroke="'+guide+'" stroke-width="1.85" stroke-dasharray="6 4" marker-end="url(#bh-guide-arrow)"/>';
+  }
+  let svg=marker+a.bg+b.bg+c.bg+d.bg+
+   a.poly(polyU,colors.phase,'5 4')+b.poly(polyU,colors.phase,'5 4')+
+   a.poly(polyFlux,colors.field)+b.poly(polyI,'#b3c4d2')+b.poly(builtI,cycle)+
+   d.poly([[-1.12,-1.12],[1.12,1.12]],colors.muted)+tx(593,294,'y = x');
+  for(const asc of [true,false]){
+   svg+=c.poly(points(150,k=>{const h=2*k-1;return [h,magneticBranch(h,asc,coerc)]}),cycle);
+   const ha=asc?-.33:.33,hb=asc?-.26:.26;
+   svg+=arr(c.X(ha),c.Y(magneticBranch(ha,asc,coerc)),c.X(hb),c.Y(magneticBranch(hb,asc,coerc)),cycle);
+  }
+  svg+=projection(xTime,yFlux,xCycle,yFlux,'flux-vers-cycle')+
+   projection(xCycle,yFlux,xCycle,yCurrent,'cycle-vers-diagonale')+
+   projection(xCycle,yCurrent,xTime,yCurrent,'diagonale-vers-courant')+
+   ln(xTime,yFlux,xTime,yCurrent,colors.muted,'2 5');
+  svg+=dot(xTime,yFlux,guide,4.7)+dot(xCycle,yFlux,guide,4.7)+
+   dot(xCycle,yCurrent,guide,4.7)+dot(xTime,yCurrent,guide,4.7)+
+   a.dot(phase,U,colors.phase)+b.dot(phase,U,colors.phase);
+  svg+=legend(65,493,'u(t) · tension',colors.phase,'5 4')+
+   legend(232,493,'Φ(t) · flux',colors.field)+legend(381,493,'i(t) et cycle',cycle)+
+   legend(540,493,'Report du point',guide,'6 4');
+  paint(svg,'Construction du courant par report du flux sur le cycle B(H) puis sur la droite à 45°',
+   [['Tension u',fmt(U)],['Flux Φ',fmt(B)],['Courant i',fmt(I)],
+    ['Sens du flux',U>=0?'Φ croissant':'Φ décroissant']]);
+  $('plot').setAttribute('viewBox','0 0 720 516');
+ },buttons(['play','Animer']),'À l’instant choisi, l’horizontale reporte Φ sur la branche du cycle suivie par le point. La verticale transporte l’abscisse i jusqu’à la droite y = x. L’horizontale du bas reporte i sur l’axe vertical du graphe temporel. Le trait bleu se construit jusqu’à l’instant choisi, sur la courbe complète en gris. Les branches du cycle sont issues d’un modèle phénoménologique à tangentes hyperboliques. <a href="https://journals.pan.pl/Content/84700/PDF/02_paper.pdf#page=7">Modèle de Takács présenté par Chwastek</a>.');
+ animationButton('play',s=>{update('phase',Math.round(s*48)%361);run()});
+}
+
+
+const nominal={U:230,S:100,m:24/230,p0:8.2,pcc:6.9,ucc:20.47,f:50};
+const cx=(a,b=0)=>[a,b], plus=(x,y)=>[x[0]+y[0],x[1]+y[1]];
+const div=(x,y)=>{const a=y[0]**2+y[1]**2;return [(x[0]*y[0]+x[1]*y[1])/a,(x[1]*y[0]-x[0]*y[1])/a]};
+const mul=(x,y)=>[x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0]];
+const norm=x=>x[0]**2+x[1]**2, inv=x=>div(cx(1),x);
+function transformer(U,f,mode,R,parameters){
+ const {rs,xs,rf,xm}=parameters,k=f/50,m=nominal.m;
+ const r1=.45*rs,r2=.55*rs,z1=cx(r1,.5*xs*k),z2=cx(r2+(mode==='short'?0:R/m**2),.5*xs*k);
+ const yload=mode==='open'?cx(0):inv(z2),yfe=cx(1/rf),ym=cx(0,-1/(xm*k));
+ const y=plus(plus(yload,yfe),ym),e=div(cx(U),plus(cx(1),mul(z1,y)));
+ const i1=mul(e,y),i2p=mul(e,yload),I2=Math.sqrt(norm(i2p))/m;
+ const cu1=norm(i1)*r1,cu2=norm(i2p)*r2,fe=norm(e)/rf,pu=mode==='load'?I2**2*R:0;
+ const pin=U*i1[0];
+ return {pin,cu1,cu2,fe,pu,I1:Math.sqrt(norm(i1)),I2,Im:Math.sqrt(norm(mul(e,ym))),U2:mode==='open'?m*Math.sqrt(norm(e)):mode==='short'?0:I2*R};
+}
+function calibration(){
+ const I=100/230, u=nominal.ucc;
+ let rs=nominal.pcc/I**2,xs=Math.sqrt((u/I)**2-rs**2),rf=230**2/nominal.p0;
+ const params=()=>({rs,xs,rf,xm:1800});
+ for(let j=0;j<24;j++){
+  const empty=transformer(230,50,'open',0,params());
+  rf*=empty.pin/nominal.p0;
+  const sc=transformer(u,50,'short',0,params());
+  rs*=nominal.pcc/sc.pin*(sc.I2/(I/nominal.m))**2;
+  const short=transformer(u,50,'short',0,params());
+  xs*=Math.exp((short.I2/(I/nominal.m)-1)*1.7);
+ }
+ return params();
+}
+const tr=calibration();
+function labGraph(m,show,captured){
+ const freq=m.graph==='frequency',amp=m.graph==='current';
+ const upper=m.case==='short'?26:245;
+ const attainable=amp?transformer(m.u,m.f,'load',0,tr).I2:0;
+ const x0=freq?50:0,x1=freq?60:amp?Math.max(.1,Math.min(5,attainable)):upper;
+ const pick=x=>{
+  if(freq)return transformer(m.u,x,m.case,m.load,tr);
+  if(!amp)return transformer(x,m.f,m.case,m.load,tr);
+  const bare=transformer(m.u,m.f,'load',0,tr).I2;
+  if(x<=1e-8||m.u===0)return transformer(m.u,m.f,'open',0,tr);
+  if(x>=bare)return transformer(m.u,m.f,'load',0,tr);
+  let lo=0,hi=100000;
+  for(let i=0;i<45;i++){const r=(lo+hi)/2;if(transformer(m.u,m.f,'load',r,tr).I2>x)lo=r;else hi=r;}
+  return transformer(m.u,m.f,'load',(lo+hi)/2,tr);
+ };
+ const samples=points(100,k=>{const x=x0+(x1-x0)*k;return [x,pick(x)];});
+ const cu=v=>v.cu1+v.cu2;
+ const series=amp?[[v=>v.fe,colors.field,'Pertes fer',''],[cu,colors.loss,'Pertes cuivre','5 4']]:
+  [[v=>v.pin,colors.ink,'P₁ mesurée',''],...(show?[[v=>v.fe,colors.field,'Pertes fer',''],[cu,colors.loss,'Pertes cuivre','5 4']]:[])];
+ const ymax=Math.max(.15,...series.flatMap(([value])=>samples.map(([,v])=>value(v))))*1.08;
+ const title=amp?'Pertes en charge · tension primaire conservée':freq?'Puissance primaire à tension et charge fixées':'Puissance primaire à fréquence et charge fixées';
+ const c=chart(64,46,600,178,x0,x1,0,ymax,title,amp?'I₂ (A)':freq?'f (Hz)':'U₁ (V)','P (W)');
+ const current=transformer(m.u,m.f,m.case,m.load,tr);
+ const x=freq?m.f:amp?current.I2:m.u;
+ let svg=c.bg;
+ for(const [i,[value,color,name,dash]] of series.entries()){
+  svg+=c.poly(samples.map(([s,v])=>[s,value(v)]),color,dash)+legend(65+i*190,282,name,color,dash);
+  if((!amp||m.case==='load')&&x<=x1)svg+=c.dot(x,value(current),color);
+ }
+ if(!amp)for(const a of captured){
+  const identical=a.mode===m.case&&(m.case!=='load'||a.R===m.load)&&(freq?a.U===m.u:a.f===m.f);
+  if(identical)svg+=c.dot(freq?a.f:a.U,a.P,colors.phase);
+ }
+ const note=freq?'Balayage à résistance de pertes fer constante. Le modèle ne sépare pas les dépendances en fréquence de l’hystérésis et des courants de Foucault.':
+  amp?'On fait varier la charge à U₁ fixé. Abscisse : courant secondaire obtenu par variation de la résistance de charge.':
+  'Les relevés du même montage, à fréquence et charge identiques, sont reportés en violet.';
+ return '<svg viewBox="0 0 720 300" role="img" aria-label="'+title+'">'+svg+'</svg><p class="note">'+note+'</p>';
+}
+
+
+function lab(){
+ const captured=[];
+ const toggles=buttons(['nom','Conditions de l’essai'],['capture','Relever la mesure'],['clear','Effacer les relevés']);
+ setup('TP virtuel du transformateur','Sélectionne un montage, règle la tension et relève les indications des appareils. Compare ensuite la puissance mesurée à la décomposition du modèle.',
+ [select('case','Secondaire',[['open','Ouvert · essai à vide'],['short','Court-circuité · tension réduite'],['load','En charge · résistance']]),
+  range('u','Tension efficace primaire',0,245,.05,230,unit('V')),
+  range('f','Fréquence',50,60,1,50,unit('Hz',0)),
+  range('load','Résistance de charge',5.75,60,.25,5.75,unit('Ω')),
+  select('graph','Graphe du TP',[['voltage','P₁ en fonction de U₁'],['frequency','P₁ en fonction de f'],['current','Pertes en fonction de I₂ en charge']]),
+  select('explain','Décomposition des pertes',[['hide','Masquer pour faire les mesures'],['show','Afficher la décomposition']])],
+ (m)=>{
+  const v=transformer(m.u,m.f,m.case,m.load,tr),show=m.explain==='show';
+  const mode=m.case==='open'?'Secondaire ouvert':m.case==='short'?'Secondaire court-circuité':'Secondaire chargé';
+  let svg=tx(44,40,'Source alternative réglable')+tx(528,40,mode);
+  svg+=path('M62 164 H240 L287 192 M62 269 H240 L287 240 M620 164 H454 L407 192 M620 269 H454 L407 240',colors.ink,1.8)+
+   '<circle cx="62" cy="216" r="22" fill="white" stroke="#193044"/>'+
+   path('M49 216 Q55 201 62 216 T75 216',colors.phase,1.5)+
+   path('M62 164 V194 M62 238 V269',colors.ink,1.4)+
+   '<circle cx="317" cy="216" r="39" fill="none" stroke="#193044" stroke-width="2"/>'+
+   '<circle cx="377" cy="216" r="39" fill="none" stroke="#193044" stroke-width="2"/>'+
+   dot(290,177,colors.ink,4)+dot(404,177,colors.ink,4)+
+   arr(219,257,219,176)+tx(198,219,'u₁')+arr(490,257,490,176)+tx(500,219,'u₂')+
+   arr(198,164,225,164)+tx(204,151,'i₁')+arr(518,164,492,164)+tx(508,151,'i₂');
+  svg+=rect(120,146,69,32,'#e0eeed',colors.field)+tx(155,167,'W₁','middle')+tx(154,133,'P₁ = '+fmt(v.pin)+' W','middle');
+  svg+=tx(71,309,'I₁ = '+fmt(v.I1,3)+' A')+tx(493,309,'I₂ = '+fmt(v.I2,3)+' A');
+  if(m.case==='open') svg+=dot(618,164,colors.ink,3)+dot(618,269,colors.ink,3);
+  if(m.case==='short') svg+=ln(618,164,618,269,colors.ink);
+  if(m.case==='load') svg+=ln(618,164,618,192,colors.ink)+rect(608,192,20,48,'white',colors.ink)+ln(618,240,618,269,colors.ink)+tx(638,220,'R');
+  if(show&&v.pin){
+   let pos=52;
+   for(const [value,col] of [[v.fe,colors.field],[v.cu1+v.cu2,colors.loss],[v.pu,colors.phase]]){
+    const w=616*value/v.pin;svg+=rect(pos,348,w,18,col);pos+=w;
+   }
+   svg+=tx(52,392,'Vert : fer  ·  Orange : cuivre  ·  Violet : charge');
+  }
+  const lines=[['Wattmètre primaire',fmt(v.pin,3)+' W'],['Courant primaire',fmt(v.I1,3)+' A'],['Tension secondaire',fmt(v.U2,2)+' V'],['Courant secondaire',fmt(v.I2,3)+' A']];
+  if(show)lines.push(['Fer',fmt(v.fe,3)+' W'],['Cuivre primaire + secondaire',fmt(v.cu1+v.cu2,3)+' W'],['Courant magnétisant',fmt(v.Im,3)+' A'],['Charge',fmt(v.pu,2)+' W']);
+  paint(svg,'Montage du transformateur et mesures',[...lines],labGraph(m,show,captured)+(captured.length?'<table><thead><tr><th>Montage</th><th>U₁</th><th>I₂</th><th>P₁</th></tr></thead><tbody>'+captured.map(a=>a.row).join('')+'</tbody></table>':''));
+ },toggles,'Modèle à 50 Hz du Legrand 0 442 33, 100 VA, 230 V / 24 V. Fiche constructeur : 8,2 W à vide, 15,1 W de pertes totales en charge et ucc = 8,9 %. La cible de pertes cuivre est estimée par différence, soit 6,9 W. Le partage des résistances et la réactance magnétisante sont estimés. La branche de magnétisation réactive ne dissipe pas la puissance à vide. Celle-ci vient principalement des pertes fer. <a href="https://assets.legrand.com/pim/NP-FT-GT/F00282FR-05.pdf#page=4">Fiche constructeur</a>.');
+ function preset(){
+  $('p-u').max=model.case==='short'?26:245;
+  $('p-load').disabled=model.case!=='load';
+  update('u',model.case==='short'?nominal.ucc:230);update('f',50);run();
+ }
+ $('p-case').addEventListener('change',preset);
+ $('p-case').addEventListener('input',preset);
+ $('nom').onclick=preset;
+ $('capture').onclick=()=>{
+  const v=transformer(model.u,model.f,model.case,model.load,tr);
+  captured.push({mode:model.case,f:model.f,U:model.u,R:model.load,I2:v.I2,P:v.pin,row:'<tr><td>'+({open:'À vide',short:'Court-circuit',load:'En charge'}[model.case])+'</td><td>'+fmt(model.u)+' V</td><td>'+fmt(v.I2,3)+' A</td><td>'+fmt(v.pin,3)+' W</td></tr>'});
+  run();
+ };
+ $('clear').onclick=()=>{captured.length=0;run()};
+ preset();
+}
+function impedance(rg,r,m,U=1){const reflected=r/m**2;return {reflected,p:U**2*reflected/(rg+reflected)**2};}
+function matchingCircuit(rg,r,m){
+ const ink=colors.ink;
+ let svg=tx(64,27,'GBF')+tx(352,27,'Transformateur idéal','middle')+tx(608,27,'Charge','middle');
+ svg+=path('M79 72 H137 M203 72 H256 L306 99 M79 157 H256 L306 132 M630 72 H459 L407 99 M630 157 H459 L407 132',ink,2);
+ svg+=path('M79 72 V96 M79 136 V157 M630 72 V93 M630 136 V157',ink,2);
+ svg+='<circle cx="79" cy="116" r="20" fill="#fff" stroke="'+ink+'" stroke-width="2"/>';
+ svg+=path('M66 116 Q72 102 79 116 T92 116',colors.phase,1.8);
+ svg+=rect(137,63,66,18,'#fff',ink)+tx(170,54,'Rɢ = '+fmt(rg)+' Ω','middle');
+ svg+='<circle cx="332" cy="116" r="31" fill="none" stroke="'+ink+'" stroke-width="2"/>'+
+  '<circle cx="381" cy="116" r="31" fill="none" stroke="'+ink+'" stroke-width="2"/>';
+ svg+=dot(303,84,ink,3.8)+dot(410,84,ink,3.8);
+ svg+=rect(621,93,18,43,'#fff',ink)+tx(645,119,'R = '+fmt(r)+' Ω');
+ svg+=tx(107,121,'E = 1 V eff.')+tx(356,169,'m = '+fmt(m,3),'middle');
+ svg+=arr(231,72,251,72)+tx(235,59,'i₁')+arr(497,72,477,72)+tx(482,59,'i₂');
+ return svg;
+}
+function match(){
+ setup('Adaptation d’impédance','Le GBF de résistance interne Rg alimente une charge résistive via le transformateur idéal. Cherche le maximum de puissance dans la charge.',
+ [range('rg','Résistance interne du GBF',10,100,1,50,unit('Ω',0)),range('r','Résistance de charge',1,32,1,8,unit('Ω',0)),
+  range('m','Rapport m = N₂/N₁',.02,2,.001,1)],
+ ({rg,r,m})=>{
+  const optimum=Math.sqrt(r/rg), pmax=1/(4*rg), v=impedance(rg,r,m);
+  const c=chart(71,67,582,258,0,2,0,1.07,'Puissance reçue par la charge','rapport m','P / Pmax');
+  let svg=c.bg+c.poly(points(300,t=>{const x=Math.max(.001,2*t);return [x,impedance(rg,r,x).p/pmax]}));
+  svg+=ln(c.X(optimum),c.Y(0),c.X(optimum),c.Y(1),colors.muted,'4 4')+c.dot(optimum,1,colors.field)+c.dot(m,v.p/pmax);
+  paint(matchingCircuit(rg,r,m)+'<g transform="translate(0 185)">'+svg+'</g>','Schéma électrique et courbe de puissance en fonction du rapport de transformation',[['Charge ramenée au primaire',fmt(v.reflected,2)+' Ω'],['Puissance reçue',fmt(v.p*1000,3)+' mW'],['Rapport optimal',fmt(optimum,3)],['Maximum pour le GBF',fmt(pmax*1000,3)+' mW']]);
+  $('plot').setAttribute('viewBox','0 0 720 595');
+ },buttons(['optimal','Régler sur l’optimum']),'GBF de f.é.m. efficace 1 V. Au maximum, R ramenée = Rg. Par exemple 8 Ω et 50 Ω donnent m = 0,40.');
+ $('optimal').onclick=()=>{update('m',Math.sqrt(model.r/model.rg));run()};
+}
+
+const views={bend,weiss,leak,rl,bh,gap,lab,match,
+ rod(){
+  $('panel').innerHTML='<iframe title="Barreau rectiligne dans une bobine"></iframe>';
+  $('panel').querySelector('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob('PCFkb2N0eXBlIGh0bWw+DQo8aHRtbCBsYW5nPSJmciI+DQo8aGVhZD4NCiAgPG1ldGEgY2hhcnNldD0idXRmLTgiPg0KICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEiPg0KICA8dGl0bGU+U29sw6lub8OvZGUgZXQgYmFycmVhdSBkZSBmZXIgZG91eCDCtyBNaWxpZXV4IG1hZ27DqXRpcXVlczwvdGl0bGU+DQogIDxzdHlsZT4NCiAgICANCjpyb290e2ZvbnQtZmFtaWx5OnN5c3RlbS11aSxBcmlhbCxzYW5zLXNlcmlmO2NvbG9yOiMxYzMwNDI7YmFja2dyb3VuZDojZWVmM2Y3O2ZvbnQtc3ludGhlc2lzOm5vbmV9Kntib3gtc2l6aW5nOmJvcmRlci1ib3h9Ym9keXttYXJnaW46MH1tYWlue21heC13aWR0aDoxMzUwcHg7bWFyZ2luOmF1dG87cGFkZGluZzoyNHB4fWgxe2ZvbnQtc2l6ZTpjbGFtcCgyM3B4LDIuNnZ3LDMwcHgpO21hcmdpbjo2cHggMH1oMntmb250LXNpemU6MTZweDttYXJnaW46MCAwIDhweH1we2xpbmUtaGVpZ2h0OjEuNDh9LmV5ZWJyb3d7Zm9udC1zaXplOjEycHg7bGV0dGVyLXNwYWNpbmc6MS42cHg7Y29sb3I6IzU4NzA4NH0uc3VidGl0bGV7Zm9udC1zaXplOjE0cHg7Y29sb3I6IzUwNmE4MDttYXJnaW46NnB4IDAgMjJweH0ubGF5b3V0e2Rpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MjgwcHggbWlubWF4KDAsMWZyKTtnYXA6MTZweDthbGlnbi1pdGVtczpzdGFydH0uY2FyZHtiYWNrZ3JvdW5kOndoaXRlO2JvcmRlcjoxcHggc29saWQgI2RjZTVlYztib3JkZXItcmFkaXVzOjEzcHg7cGFkZGluZzoxOHB4O2JveC1zaGFkb3c6MCAzcHggMTVweCAjMWMzNjQwMDh9LmNvbnRyb2xze3Bvc2l0aW9uOnN0aWNreTt0b3A6MTJweH0uY29udHJvbHMgbGFiZWx7ZGlzcGxheTpibG9jaztmb250LXNpemU6MTNweDtmb250LXdlaWdodDo2MDA7bWFyZ2luOjIxcHggMCA1cHh9LmNvbnRyb2xzIGlucHV0W3R5cGU9cmFuZ2Vde3dpZHRoOjEwMCU7YWNjZW50LWNvbG9yOiMyNDZmYTZ9LnZhbHVle2Rpc3BsYXk6YmxvY2s7Y29sb3I6IzFlNjY5Yjtmb250LXNpemU6MTNweDttYXJnaW4tYm90dG9tOjZweDtmb250LXdlaWdodDo2MDB9LmFjdGlvbnN7ZGlzcGxheTpmbGV4O2dhcDo4cHg7ZmxleC13cmFwOndyYXA7bWFyZ2luOjE2cHggMH1idXR0b257Ym9yZGVyOjFweCBzb2xpZCAjYmZjY2Q4O2JvcmRlci1yYWRpdXM6N3B4O2JhY2tncm91bmQ6I2ZmZjtwYWRkaW5nOjlweCAxMnB4O2ZvbnQ6aW5oZXJpdDtmb250LXNpemU6MTNweDtjb2xvcjojMjAzOTRkO2N1cnNvcjpwb2ludGVyfWJ1dHRvbi5wcmltYXJ5e2JhY2tncm91bmQ6IzI4NmQ5ZTtib3JkZXItY29sb3I6IzI4NmQ5ZTtjb2xvcjp3aGl0ZX0ud29ya3NwYWNle2Rpc3BsYXk6Z3JpZDtnYXA6MTZweDttaW4td2lkdGg6MH0ubXV0ZWR7Zm9udC1zaXplOjEycHg7Y29sb3I6IzY3N2Y5MH0ubGVnZW5ke2Rpc3BsYXk6ZmxleDtmbGV4LXdyYXA6d3JhcDtnYXA6MTBweCAyNHB4O21hcmdpbjoxMHB4IDA7Zm9udC1zaXplOjEzcHh9LmxlZ2VuZCBzcGFue2Rpc3BsYXk6aW5saW5lLWZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDo4cHh9LnN3YXRjaHtkaXNwbGF5OmlubGluZS1ibG9jazt3aWR0aDozMHB4O2hlaWdodDowO2JvcmRlci10b3A6M3B4IHNvbGlkIHZhcigtLWMpfS5zd2F0Y2guZGFzaHtib3JkZXItdG9wLXN0eWxlOmRhc2hlZH0ucGlsbHtwYWRkaW5nOjEycHggMTRweDtiYWNrZ3JvdW5kOiNlZGY0Zjk7Ym9yZGVyLWxlZnQ6M3B4IHNvbGlkICMzODdjYWY7Ym9yZGVyLXJhZGl1czo2cHg7Zm9udC1zaXplOjEzcHg7bGluZS1oZWlnaHQ6MS41fS5zdGF0c3tkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOnJlcGVhdCgzLG1pbm1heCgwLDFmcikpO2dhcDo5cHg7bWFyZ2luOjEycHggMH0uc3RhdHtiYWNrZ3JvdW5kOiNmMmY2Zjk7cGFkZGluZzoxMnB4O2JvcmRlci1yYWRpdXM6N3B4O2ZvbnQtc2l6ZToxMnB4O2NvbG9yOiM1NDcwODl9LnN0YXQgc3Ryb25ne2Rpc3BsYXk6YmxvY2s7Zm9udC1zaXplOjE3cHg7Y29sb3I6IzI1M2U1NDttYXJnaW4tdG9wOjZweH1zdmd7d2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO292ZXJmbG93OnZpc2libGV9c3ZnIHRleHR7Zm9udC1mYW1pbHk6R2VvcmdpYSwnVGltZXMgTmV3IFJvbWFuJyxzZXJpZjtmaWxsOiMyODQxNTU7Zm9udC1zaXplOjE2cHh9c3ZnIC5zbWFsbHtmb250LXNpemU6MTNweDtmaWxsOiM2NDc5OGF9c3ZnIC5heGlze2ZpbGw6bm9uZTtzdHJva2U6IzY1N2Y5MztzdHJva2Utd2lkdGg6MS40fXN2ZyAuZ3JpZHtzdHJva2U6I2U1ZWNmMTtzdHJva2Utd2lkdGg6MX1zdmcgLmJvdW5kYXJ5e3N0cm9rZTojODY5OWE5O3N0cm9rZS1kYXNoYXJyYXk6NSA1O3N0cm9rZS13aWR0aDoxLjV9c3ZnIC5jdXJ2ZXtmaWxsOm5vbmU7c3Ryb2tlLXdpZHRoOjIuODtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLWxpbmVjYXA6cm91bmR9c3ZnIC5tYXJrZXJ7c3Ryb2tlOiNmZmY7c3Ryb2tlLXdpZHRoOjJ9LmZvcm11bGF7Zm9udDppdGFsaWMgMTdweCBHZW9yZ2lhLHNlcmlmfXVse2ZvbnQtc2l6ZToxM3B4O2xpbmUtaGVpZ2h0OjEuNztwYWRkaW5nLWxlZnQ6MTlweH1he2NvbG9yOiMyMTZkYTN9QG1lZGlhKG1heC13aWR0aDo3NTBweCl7bWFpbntwYWRkaW5nOjEycHh9LmxheW91dHtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MWZyfS5jb250cm9sc3twb3NpdGlvbjpzdGF0aWN9LnN0YXRze2dyaWQtdGVtcGxhdGUtY29sdW1uczoxZnIgMWZyfX0NCg0KLmNvdXJzZS1uYXZ7ZGlzcGxheTpmbGV4O2ZsZXgtd3JhcDp3cmFwO2dhcDoxMHB4O21hcmdpbjowIDAgMThweH0uY291cnNlLW5hdiBhe2Rpc3BsYXk6aW5saW5lLWJsb2NrO2JhY2tncm91bmQ6I2ZmZjtib3JkZXI6MXB4IHNvbGlkICNiOWNkZDQ7Ym9yZGVyLXJhZGl1czo4cHg7cGFkZGluZzoxMHB4IDE2cHg7Y29sb3I6IzA4Nzk4Yjt0ZXh0LWRlY29yYXRpb246bm9uZTtmb250OjYwMCAxNHB4IHN5c3RlbS11aSxzYW5zLXNlcmlmfS5jb3Vyc2UtbmF2IGE6aG92ZXJ7YmFja2dyb3VuZDojZWFmNWY1fQ0Kc2VsZWN0e3dpZHRoOjEwMCU7cGFkZGluZzo5cHg7Ym9yZGVyOjFweCBzb2xpZCAjYmZjY2Q4O2JvcmRlci1yYWRpdXM6N3B4O2JhY2tncm91bmQ6d2hpdGU7Y29sb3I6IzIwMzk0ZDtmb250OmluaGVyaXQ7Zm9udC1zaXplOjEzcHh9aW5wdXRbdHlwZT1yYW5nZV17bWluLWhlaWdodDoyNXB4fS5jaGVja3tkaXNwbGF5OmZsZXghaW1wb3J0YW50O2FsaWduLWl0ZW1zOmNlbnRlcjtnYXA6OHB4O2ZvbnQtd2VpZ2h0OjQwMCFpbXBvcnRhbnR9LmNvbnRyb2xzIC5jaGVjayBpbnB1dHthY2NlbnQtY29sb3I6IzI4NmQ5ZX0ubWF0aHtmb250Oml0YWxpYyAxOHB4IEdlb3JnaWEsc2VyaWY7bGluZS1oZWlnaHQ6MS44fS5zbWFsbGNhcHN7Zm9udC12YXJpYW50OnNtYWxsLWNhcHN9c3ZnIC52ZWN0bGFiZWx7Zm9udC1zaXplOjE4cHh9Lm5vdGV7Ym9yZGVyLWxlZnQ6M3B4IHNvbGlkICNkNDgyMjU7YmFja2dyb3VuZDojZmZmOGVkO3BhZGRpbmc6MTBweCAxNHB4O2ZvbnQtc2l6ZToxM3B4O2xpbmUtaGVpZ2h0OjEuNTU7Ym9yZGVyLXJhZGl1czo1cHh9Y2FudmFze2Rpc3BsYXk6YmxvY2s7d2lkdGg6MTAwJTtoZWlnaHQ6YXV0bzt0b3VjaC1hY3Rpb246bm9uZX1zdmcuaW50ZXJhY3RpdmV7dG91Y2gtYWN0aW9uOm5vbmU7dXNlci1zZWxlY3Q6bm9uZX1idXR0b246aG92ZXJ7YmFja2dyb3VuZDojZWRmNGY5fWJ1dHRvbjpmb2N1cy12aXNpYmxlLGE6Zm9jdXMtdmlzaWJsZSxpbnB1dDpmb2N1cy12aXNpYmxlLHNlbGVjdDpmb2N1cy12aXNpYmxle291dGxpbmU6M3B4IHNvbGlkICMwODc5OGI7b3V0bGluZS1vZmZzZXQ6M3B4fWZvb3Rlcntmb250LXNpemU6MTJweDtjb2xvcjojNjc3ZjkwO21hcmdpbjoyNHB4IDB9LnN0YXQgc3Ryb25ne2ZvbnQtdmFyaWFudC1udW1lcmljOnRhYnVsYXItbnVtc30uY29udHJvbHMgbGFiZWw6Zmlyc3Qtb2YtdHlwZXttYXJnaW4tdG9wOjEycHh9aW5wdXRbdHlwZT1jaGVja2JveF17d2lkdGg6MTdweDtoZWlnaHQ6MTdweH1kZXRhaWxze2ZvbnQtc2l6ZToxM3B4O2NvbG9yOiM1MDZhODA7bGluZS1oZWlnaHQ6MS42O21hcmdpbi10b3A6MTRweH1zdW1tYXJ5e2N1cnNvcjpwb2ludGVyO2ZvbnQtd2VpZ2h0OjYwMH0uc3RhdHMuZm91cntncmlkLXRlbXBsYXRlLWNvbHVtbnM6cmVwZWF0KDQsbWlubWF4KDAsMWZyKSl9LmNvdXJzZS1uYXYgYVthcmlhLWN1cnJlbnRde2JhY2tncm91bmQ6I2VhZjVmNX1zdmcgLmRvdGxhYmVse3BhaW50LW9yZGVyOnN0cm9rZTtzdHJva2U6d2hpdGU7c3Ryb2tlLXdpZHRoOjVweDtzdHJva2UtbGluZWpvaW46cm91bmR9IEBtZWRpYShtYXgtd2lkdGg6NTAwcHgpey5jYXJke3BhZGRpbmc6MTJweH0uc3RhdHMuZm91cntncmlkLXRlbXBsYXRlLWNvbHVtbnM6MWZyIDFmcn1zdmcgdGV4dHtmb250LXNpemU6MThweH1zdmcgLnNtYWxse2ZvbnQtc2l6ZToxNXB4fS5sZWdlbmR7Zm9udC1zaXplOjEycHg7Z2FwOjhweH0uY29udHJvbHMgLmFjdGlvbnMgYnV0dG9ue21pbi1oZWlnaHQ6NDJweH19DQogICAgLmZpZWxkIHsgY29sb3I6IzI4NmRiMzsgfQ0KICAgIC5jb2lsIHsgY29sb3I6I2E0NTkwZTsgfQ0KICAgIC5yb2QgeyBjb2xvcjojOTgzZjlmOyB9DQogICAgY2FudmFzIHsgd2lkdGg6MTAwJTsgaGVpZ2h0OmF1dG87IGFzcGVjdC1yYXRpbzoyLjI7IHRvdWNoLWFjdGlvbjpwYW4teTsgYmFja2dyb3VuZDojZmJmZGZmOyBib3JkZXItcmFkaXVzOjhweDsgfQ0KICAgIGNhbnZhcy5ncmFiYmluZyB7IGN1cnNvcjpncmFiYmluZzsgfQ0KICAgIC5zd2F0Y2guZG90IHsgd2lkdGg6OHB4OyBoZWlnaHQ6OHB4OyBiYWNrZ3JvdW5kOnZhcigtLWMpOyBib3JkZXI6MDsgYm9yZGVyLXJhZGl1czo1MCU7IH0NCiAgICAuc3dhdGNoLmJsb2NrIHsgd2lkdGg6MTRweDsgaGVpZ2h0OjhweDsgYmFja2dyb3VuZDp2YXIoLS1jKTsgYm9yZGVyOjA7IGJvcmRlci1yYWRpdXM6MnB4OyB9DQogICAgLmNvbnRyb2xzIC5hY3Rpb25zIHsgbWFyZ2luLWJvdHRvbToxMnB4OyB9DQogICAgLmNvbnRyb2xzIC5waWxsIHsgbWFyZ2luLXRvcDoxNnB4OyB9DQogICAgYnV0dG9uLnByaW1hcnk6aG92ZXIgeyBiYWNrZ3JvdW5kOiMyMTVkODg7IH0NCiAgPC9zdHlsZT4NCjxzdHlsZT5sYWJlbDpoYXMoW2RhdGEtcmV0dXJuXSksW2RhdGEtY2xvc2VdLFtkYXRhLWdhcHNdLC5sZWdlbmQgc3BhbltzdHlsZT0iY29sb3I6IzQyNmQ2NSJde2Rpc3BsYXk6bm9uZSFpbXBvcnRhbnR9LmV5ZWJyb3csZm9vdGVye2Rpc3BsYXk6bm9uZX1tYWlue3BhZGRpbmc6NHB4fTwvc3R5bGU+PC9oZWFkPg0KPGJvZHk+DQo8bWFpbiBpZD0icHNpLXNvbGVub2lkZS1iYXJyZWF1Ij4NCiAgDQogIDxkaXYgY2xhc3M9ImV5ZWJyb3ciPkxZQ8OJRSBIT0NIRSDCtyBQU0kqIMK3IEguIDxzcGFuIGNsYXNzPSJzbWFsbGNhcHMiPkdlb3JnZTwvc3Bhbj48L2Rpdj4NCiAgPGgxPkNhbmFsaXNhdGlvbiBkdSBjaGFtcCBtYWduw6l0aXF1ZTwvaDE+DQogIDxwIGNsYXNzPSJzdWJ0aXRsZSI+TWlsaWV1eCBtYWduw6l0aXF1ZXMgwrcgQ29tcGFyZXIgbGEgYm9iaW5lIHNldWxlIGV0IGxlIGJhcnJlYXUgcmVjdGlsaWduZSBtb2JpbGU8L3A+DQogIDxkaXYgY2xhc3M9ImxheW91dCI+DQogICAgPGFzaWRlIGNsYXNzPSJjYXJkIGNvbnRyb2xzIj4NCiAgICAgIDxoMj5Sw6lnbGFnZXM8L2gyPg0KICAgICAgPGxhYmVsIGZvcj0icG9zaXRpb24iPlBvc2l0aW9uIGR1IGNlbnRyZSBkdSBiYXJyZWF1PC9sYWJlbD4NCiAgICAgIDxvdXRwdXQgY2xhc3M9InZhbHVlIiBmb3I9InBvc2l0aW9uIiBkYXRhLXBvc2l0aW9uPjwvb3V0cHV0Pg0KICAgICAgPGlucHV0IGlkPSJwb3NpdGlvbiIgZGF0YS1zbGlkZXIgdHlwZT0icmFuZ2UiIG1pbj0iLTkiIG1heD0iOSIgc3RlcD0iMC4yNSIgdmFsdWU9IjAiPg0KICAgICAgPGRpdiBjbGFzcz0iYWN0aW9ucyIgYXJpYS1sYWJlbD0iUG9zaXRpb25zIGR1IGJhcnJlYXUiPg0KICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgZGF0YS1wcmVzZXQ9IjAiPkNlbnRyw6k8L2J1dHRvbj4NCiAgICAgICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGRhdGEtcHJlc2V0PSIzIj7DgCBtaS1jb3Vyc2U8L2J1dHRvbj4NCiAgICAgICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGRhdGEtcHJlc2V0PSI5Ij5Ib3JzIGRlIGxhIGJvYmluZTwvYnV0dG9uPg0KICAgICAgPC9kaXY+DQogICAgICA8bGFiZWwgZm9yPSJsZW5ndGgiPkxvbmd1ZXVyIGR1IGJhcnJlYXU8L2xhYmVsPg0KICAgICAgPG91dHB1dCBjbGFzcz0idmFsdWUiIGZvcj0ibGVuZ3RoIiBkYXRhLWxlbmd0aC1sYWJlbD48L291dHB1dD4NCiAgICAgIDxpbnB1dCBpZD0ibGVuZ3RoIiBkYXRhLWxlbmd0aCB0eXBlPSJyYW5nZSIgbWluPSIyIiBtYXg9IjkiIHN0ZXA9IjAuNSIgdmFsdWU9IjYiPg0KICAgICAgPGxhYmVsIGNsYXNzPSJjaGVjayI+PGlucHV0IHR5cGU9ImNoZWNrYm94IiBkYXRhLXJldHVybj4gQWpvdXRlciBsYSBjdWxhc3NlIGRlIHJldG91cjwvbGFiZWw+DQogICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgZGF0YS1jbG9zZSBkaXNhYmxlZD5GZXJtZXIgbGUgY2lyY3VpdDwvYnV0dG9uPg0KICAgICAgPG91dHB1dCBjbGFzcz0idmFsdWUiIGRhdGEtZ2Fwcz48L291dHB1dD4NCiAgICAgIDxsYWJlbCBmb3I9InBlcm1lYWJpbGl0eSI+UGVybcOpYWJpbGl0w6kgcmVsYXRpdmUgZHUgYmFycmVhdSBldCBkZSBsYSBjdWxhc3NlIM68PHN1Yj5yPC9zdWI+PC9sYWJlbD4NCiAgICAgIDxzZWxlY3QgaWQ9InBlcm1lYWJpbGl0eSIgZGF0YS1tdT4NCiAgICAgICAgPG9wdGlvbiB2YWx1ZT0iMjAwIj4yMDA8L29wdGlvbj4NCiAgICAgICAgPG9wdGlvbiB2YWx1ZT0iNTAwIiBzZWxlY3RlZD41MDA8L29wdGlvbj4NCiAgICAgICAgPG9wdGlvbiB2YWx1ZT0iMTAwMCI+MSAwMDA8L29wdGlvbj4NCiAgICAgIDwvc2VsZWN0Pg0KICAgICAgPGRpdiBjbGFzcz0iYWN0aW9ucyI+DQogICAgICAgIDxidXR0b24gY2xhc3M9InByaW1hcnkiIHR5cGU9ImJ1dHRvbiIgZGF0YS1wbGF5PuKWtiBBbmltZXIgbOKAmWluc2VydGlvbjwvYnV0dG9uPg0KICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgZGF0YS10b2dnbGU+UmV0aXJlciBsZSBiYXJyZWF1PC9idXR0b24+DQogICAgICA8L2Rpdj4NCiAgICAgIDxkaXYgY2xhc3M9InBpbGwiPkZhaXRlcyBnbGlzc2VyIGxlIGJhcnJlYXUgc3VyIGxlIGRlc3NpbiBvdSBhdmVjIGxlIGN1cnNldXIuIFV0aWxpc2V6IMKrIFJldGlyZXIgbGUgYmFycmVhdSDCuyBwb3VyIGNvbXBhcmVyIGF2ZWMgbGEgYm9iaW5lIHNldWxlLjwvZGl2Pg0KICAgIDwvYXNpZGU+DQogICAgPGRpdiBjbGFzcz0id29ya3NwYWNlIj4NCiAgICAgIDxzZWN0aW9uIGNsYXNzPSJjYXJkIj4NCiAgICAgICAgPGgyPkNvdXBlIGF4aWFsZTwvaDI+DQogICAgICAgIDxwIGNsYXNzPSJtdXRlZCI+Qm9iaW5lIGRlIDMwMCBzcGlyZXMgcGFyY291cnVlcyBwYXIgMCw1MCBBIMK3IEJvYmluZSBsb25ndWUgZGUgNiBjbTwvcD4NCiAgICAgICAgPGNhbnZhcyByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNvdXBlIGF4aWFsZSBkdSBzb2zDqW5vw69kZSwgZHUgYmFycmVhdSBldCBkZXMgbGlnbmVzIG9yaWVudMOpZXMgZHUgY2hhbXAgbWFnbsOpdGlxdWUgQiI+PC9jYW52YXM+DQogICAgICAgIDxkaXYgY2xhc3M9ImxlZ2VuZCI+DQogICAgICAgICAgPHNwYW4gY2xhc3M9ImZpZWxkIj48aSBjbGFzcz0ic3dhdGNoIiBzdHlsZT0iLS1jOiMyODZkYjMiIGFyaWEtaGlkZGVuPSJ0cnVlIj48L2k+TGlnbmVzIGRlIEI8L3NwYW4+DQogICAgICAgICAgPHNwYW4gY2xhc3M9ImNvaWwiPjxpIGNsYXNzPSJzd2F0Y2ggZG90IiBzdHlsZT0iLS1jOiNhNDU5MGUiIGFyaWEtaGlkZGVuPSJ0cnVlIj48L2k+U3BpcmVzPC9zcGFuPg0KICAgICAgICAgIDxzcGFuIHN0eWxlPSJjb2xvcjojNDI2ZDY1Ij48aSBjbGFzcz0ic3dhdGNoIGJsb2NrIiBzdHlsZT0iLS1jOiM0MjZkNjUiIGFyaWEtaGlkZGVuPSJ0cnVlIj48L2k+Q3VsYXNzZSBkZSByZXRvdXI8L3NwYW4+DQogICAgICAgICAgPHNwYW4gY2xhc3M9InJvZCI+PGkgY2xhc3M9InN3YXRjaCBibG9jayIgc3R5bGU9Ii0tYzojOTgzZjlmIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PC9pPkJhcnJlYXUgZGUgZmVyIGRvdXg8L3NwYW4+DQogICAgICAgIDwvZGl2Pg0KICAgICAgICA8ZGl2IGNsYXNzPSJzdGF0cyI+DQogICAgICAgICAgPGRpdiBjbGFzcz0ic3RhdCI+QjxzdWI+ejwvc3ViPiBzdXIgbOKAmWF4ZSDCtyBmYWNlIGdhdWNoZTxzdHJvbmcgZGF0YS1sZWZ0LWZhY2U+PC9zdHJvbmc+PC9kaXY+DQogICAgICAgICAgPGRpdiBjbGFzcz0ic3RhdCI+QjxzdWI+ejwvc3ViPiBzdXIgbOKAmWF4ZSDCtyBmYWNlIGRyb2l0ZTxzdHJvbmcgZGF0YS1yaWdodC1mYWNlPjwvc3Ryb25nPjwvZGl2Pg0KICAgICAgICAgIDxkaXYgY2xhc3M9InN0YXQiPkxvbmd1ZXVyIGR1IGJhcnJlYXUgZGFucyBsYSBib2JpbmU8c3Ryb25nIGRhdGEtb3ZlcmxhcD48L3N0cm9uZz48L2Rpdj4NCiAgICAgICAgPC9kaXY+DQogICAgICAgIDxkaXYgY2xhc3M9InN0YXRzIj4NCiAgICAgICAgICA8ZGl2IGNsYXNzPSJzdGF0Ij5CPHN1Yj56PC9zdWI+IGF1IGNlbnRyZSBkZSBsYSBib2JpbmU8c3Ryb25nIGRhdGEtZmllbGQ+PC9zdHJvbmc+PC9kaXY+DQogICAgICAgICAgPGRpdiBjbGFzcz0ic3RhdCI+QjxzdWI+ejwvc3ViPiBhdSBjZW50cmUsIGJvYmluZSBzZXVsZTxzdHJvbmcgZGF0YS1yZWZlcmVuY2U+PC9zdHJvbmc+PC9kaXY+DQogICAgICAgIDwvZGl2Pg0KICAgICAgICA8ZGV0YWlscz4NCiAgICAgICAgICA8c3VtbWFyeT5Nb2TDqGxlIGV0IGRpbWVuc2lvbnM8L3N1bW1hcnk+DQogICAgICAgICAgTGUgZGlhbcOodHJlIGF1IG5pdmVhdSBkZXMgc3BpcmVzIGVzdCBkZSAzLDI1IGNtLiBMZSBiYXJyZWF1IGEgdW4gZGlhbcOodHJlIGRlIDIgY20uDQogICAgICAgICAgTGUgY2FsY3VsIGF4aXN5bcOpdHJpcXVlIHN1cHBvc2UgdW4gY291cmFudCBjb25zdGFudCBldCB1biBmZXIgZG91eCBsaW7DqWFpcmUsIMOgIHBlcm3DqWFiaWxpdMOpIGNvbnN0YW50ZS4NCiAgICAgICAgICANCiAgICAgICAgICANCiAgICAgICAgICBMZSBwYXMgZGUgY2FsY3VsIGVzdCBkZSAyLDUgbW0uDQogICAgICAgICAgRGV1eCBsaWduZXMgdm9pc2luZXMgZMOpbGltaXRlbnQgbGUgbcOqbWUgZmx1eCBhcHLDqHMgcm90YXRpb24gYXV0b3VyIGRlIGzigJlheGUuIExlcyBuaXZlYXV4IHNvbnQgZml4ZXMgcXVlbHMgcXVlIHNvaWVudCBsZXMgcsOpZ2xhZ2VzLiDDgCBkaXN0YW5jZSDDqWdhbGUgZGUgbOKAmWF4ZSwgZGVzIGxpZ25lcyBwbHVzIHJhcHByb2Now6llcyBpbmRpcXVlbnQgdW4gY2hhbXAgcGx1cyBpbnRlbnNlLiDDgCBkZXMgZGlzdGFuY2VzIGRpZmbDqXJlbnRlcywgbOKAmWFpcmUgZGUgbOKAmWFubmVhdSB0cmF2ZXJzw6kgY2hhbmdlIGF1c3NpLiBVdGlsaXNleiBsZXMgdmFsZXVycyBkZSBCIGFmZmljaMOpZXMgcG91ciBjb21wYXJlciBsZSBjaGFtcCBzdXIgbOKAmWF4ZS4NCiAgICAgICAgICBMZXMgcG9pbnRzIGZpZ3VyZW50IHVuZSBwYXJ0aWUgZGVzIHNwaXJlcy4gTGUgZMOpcGxhY2VtZW50IG1vbnRyZSB1bmUgc3VjY2Vzc2lvbiBk4oCZw6l0YXRzIG1hZ27DqXRvc3RhdGlxdWVzLg0KICAgICAgICAgIExlcyByZXDDqHJlcyB2aW9sZXRzIG1hcnF1ZW50IGxlcyBjZW50cmVzIGRlcyBmYWNlcyBkdSBiYXJyZWF1LiDDgCBjZXMgcG9pbnRzLCBCPHN1Yj56PC9zdWI+IGVzdCBub3JtYWwNCiAgICAgICAgICDDoCBsYSBzdXJmYWNlIGV0IGEgbGEgbcOqbWUgdmFsZXVyIGPDtHTDqSBhaXIgZXQgY8O0dMOpIGZlci4NCiAgICAgICAgPC9kZXRhaWxzPg0KICAgICAgPC9zZWN0aW9uPg0KICAgIDwvZGl2Pg0KICA8L2Rpdj4NCiAgPGZvb3Rlcj5ILiA8c3BhbiBjbGFzcz0ic21hbGxjYXBzIj5HZW9yZ2U8L3NwYW4+IMK3IE1pbGlldXggbWFnbsOpdGlxdWVzIMK3IFBTSSo8L2Zvb3Rlcj4NCjwvbWFpbj4NCjxzY3JpcHQ+DQooKCkgPT4gew0KICBjb25zdCByb290ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3BzaS1zb2xlbm9pZGUtYmFycmVhdScpOw0KICBjb25zdCBzbGlkZXIgPSByb290LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNsaWRlcl0nKTsNCiAgY29uc3QgbGVuZ3RoID0gcm9vdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1sZW5ndGhdJyk7DQogIGNvbnN0IGxlbmd0aExhYmVsID0gcm9vdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1sZW5ndGgtbGFiZWxdJyk7DQogIGNvbnN0IHJldHVyblRvZ2dsZSA9IHJvb3QucXVlcnlTZWxlY3RvcignW2RhdGEtcmV0dXJuXScpOw0KICBjb25zdCBjbG9zZUNpcmN1aXQgPSByb290LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWNsb3NlXScpOw0KICBjb25zdCBnYXBzTGFiZWwgPSByb290LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWdhcHNdJyk7DQogIGNvbnN0IG1hdGVyaWFsID0gcm9vdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1tdV0nKTsNCiAgY29uc3QgdG9nZ2xlID0gcm9vdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS10b2dnbGVdJyk7DQogIGNvbnN0IHBsYXkgPSByb290LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXBsYXldJyk7DQogIGNvbnN0IHJlZmVyZW5jZSA9IHJvb3QucXVlcnlTZWxlY3RvcignW2RhdGEtcmVmZXJlbmNlXScpOw0KICBjb25zdCBvdmVybGFwID0gcm9vdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1vdmVybGFwXScpOw0KICBjb25zdCBsZWZ0RmFjZSA9IHJvb3QucXVlcnlTZWxlY3RvcignW2RhdGEtbGVmdC1mYWNlXScpOw0KICBjb25zdCByaWdodEZhY2UgPSByb290LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXJpZ2h0LWZhY2VdJyk7DQogIGNvbnN0IHByZXNldHMgPSBbLi4ucm9vdC5xdWVyeVNlbGVjdG9yQWxsKCdbZGF0YS1wcmVzZXRdJyldOw0KICBjb25zdCBwb3NpdGlvbkxhYmVsID0gcm9vdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1wb3NpdGlvbl0nKTsNCiAgY29uc3QgbWVhc3VyZW1lbnQgPSByb290LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWZpZWxkXScpOw0KICBjb25zdCBjYW52YXMgPSByb290LnF1ZXJ5U2VsZWN0b3IoJ2NhbnZhcycpOw0KICBjb25zdCBjdHggPSBjYW52YXMuZ2V0Q29udGV4dCgnMmQnKTsNCiAgY29uc3QgZm9ybWF0ID0gbmV3IEludGwuTnVtYmVyRm9ybWF0KCdmci1GUicsIHsgbWF4aW11bUZyYWN0aW9uRGlnaXRzOiAyIH0pOw0KDQogIGNvbnN0IHN0ZXAgPSAwLjI1OyAvLyBjbQ0KICBjb25zdCBoYWxmID0gMTIwOw0KICBjb25zdCB3aWR0aCA9IDIgKiBoYWxmICsgMTsNCiAgY29uc3QgaGVpZ2h0ID0gNzI7DQogIGNvbnN0IHNpemUgPSB3aWR0aCAqIGhlaWdodDsNCiAgY29uc3QgY3VycmVudFNjYWxlID0gNCAqIE1hdGguUEkgKiAxZS03ICogKDMwMCAvIDAuMDYpICogMC41Ow0KICBjb25zdCB3aW5kaW5nID0gNjsgLy8gcmFkaXVzID0gKHdpbmRpbmcgKyAxLzIpICogc3RlcA0KICBjb25zdCBjb3JlUm93cyA9IDQ7DQogIGNvbnN0IGNvaWxIYWxmID0gMTI7DQogIGNvbnN0IHBvbGUgPSAxODsNCiAgY29uc3QgeW9rZUVuZCA9IDIyOw0KICBjb25zdCB5b2tlSW5uZXIgPSAxMjsNCiAgY29uc3QgeW9rZU91dGVyID0gMTY7DQogIGxldCByb2RIYWxmID0gMTI7DQogIGNvbnN0IGNhY2hlID0gbmV3IE1hcCgpOw0KDQogIC8vIEF4aXN5bW1ldHJpYyBmbHV4IGZ1bmN0aW9uIHBzaSA9IHIgQV9waGkuDQogIC8vIEJfeiA9ICgxL3IpIGQocHNpKS9kciBhbmQgQl9yID0gLSgxL3IpIGQocHNpKS9kei4NCiAgLy8gSW50ZWdyYXRlIC1kaXYoZ3JhZChwc2kpLyhyIG11X3IpKSA9IEpfcGhpIGluIHRoZSBtZXJpZGlvbmFsIHBsYW5lLg0KICAvLyBIYWxmLWNlbGwgcmVzaXN0YW5jZXMgaW4gc2VyaWVzIGFjY291bnQgZm9yIHRoZSBqdW1wIGluIHBlcm1lYWJpbGl0eS4NCiAgZnVuY3Rpb24gc29sdmUob2Zmc2V0LCBtdSwgbGVuZ3RoSGFsZiwgcmV0dXJuaW5nLCBoYXNSb2QsIGluaXRpYWwpIHsNCiAgICBjb25zdCB3ZXN0ID0gbmV3IEZsb2F0NjRBcnJheShzaXplKTsNCiAgICBjb25zdCBzb3V0aCA9IG5ldyBGbG9hdDY0QXJyYXkoc2l6ZSk7DQogICAgY29uc3QgZGlhZ29uYWwgPSBuZXcgRmxvYXQ2NEFycmF5KHNpemUpOw0KICAgIGNvbnN0IHNvdXJjZSA9IG5ldyBGbG9hdDY0QXJyYXkoc2l6ZSk7DQogICAgZnVuY3Rpb24gcmVsYXRpdmVNdSh6LCByYWRpYWxSb3cpIHsNCiAgICAgIGNvbnN0IGluUm9kID0gaGFzUm9kICYmIHJhZGlhbFJvdyA8IGNvcmVSb3dzICYmIE1hdGguYWJzKHogLSBvZmZzZXQpIDwgbGVuZ3RoSGFsZjsNCiAgICAgIGNvbnN0IGluWW9rZSA9IHJldHVybmluZyAmJiByYWRpYWxSb3cgPCB5b2tlT3V0ZXIgJiYgKA0KICAgICAgICAoTWF0aC5hYnMoeikgPiBwb2xlICYmIE1hdGguYWJzKHopIDwgeW9rZUVuZCkNCiAgICAgICAgfHwgKHJhZGlhbFJvdyA+PSB5b2tlSW5uZXIgJiYgTWF0aC5hYnMoeikgPCB5b2tlRW5kKQ0KICAgICAgKTsNCiAgICAgIHJldHVybiBpblJvZCB8fCBpbllva2UgPyBtdSA6IDE7DQogICAgfQ0KICAgIGNvbnN0IHJhZGlhbENvbmR1Y3RhbmNlID0gKHosIGopID0+IDIgLyAoDQogICAgICBqICogKHJlbGF0aXZlTXUoeiwgaiAtIDEpICsgcmVsYXRpdmVNdSh6LCBqKSkNCiAgICApOw0KICAgIGZvciAobGV0IGogPSAwOyBqIDwgaGVpZ2h0OyBqKyspIHsNCiAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgd2lkdGg7IGkrKykgew0KICAgICAgICBjb25zdCBrID0gaiAqIHdpZHRoICsgaTsNCiAgICAgICAgY29uc3QgeiA9IGkgLSBoYWxmOw0KICAgICAgICBpZiAoaSkgd2VzdFtrXSA9IDEgLyAoKGogKyAwLjUpICogcmVsYXRpdmVNdSh6IC0gMC41LCBqKSk7DQogICAgICAgIGlmIChqKSBzb3V0aFtrXSA9IChyYWRpYWxDb25kdWN0YW5jZSh6IC0gMC4yNSwgaikgKyByYWRpYWxDb25kdWN0YW5jZSh6ICsgMC4yNSwgaikpIC8gMjsNCiAgICAgICAgaWYgKGogPT09IHdpbmRpbmcgJiYgTWF0aC5hYnMoeikgPD0gY29pbEhhbGYpIHsNCiAgICAgICAgICBzb3VyY2Vba10gPSBNYXRoLmFicyh6KSA9PT0gY29pbEhhbGYgPyAwLjUgOiAxOw0KICAgICAgICB9DQogICAgICB9DQogICAgfQ0KICAgIGZvciAobGV0IGsgPSAwOyBrIDwgc2l6ZTsgaysrKSB7DQogICAgICBjb25zdCBpID0gayAlIHdpZHRoOw0KICAgICAgY29uc3QgaiA9IChrIC8gd2lkdGgpIHwgMDsNCiAgICAgIGNvbnN0IHogPSBpIC0gaGFsZjsNCiAgICAgIGRpYWdvbmFsW2tdID0gd2VzdFtrXSArIChpIDwgd2lkdGggLSAxID8gd2VzdFtrICsgMV0gOiAwKQ0KICAgICAgICArIHNvdXRoW2tdICsgKGogPCBoZWlnaHQgLSAxID8gc291dGhbayArIHdpZHRoXSA6IDApOw0KICAgICAgaWYgKGkgPT09IDAgfHwgaSA9PT0gd2lkdGggLSAxKSBkaWFnb25hbFtrXSArPSAxIC8gKGogKyAwLjUpOw0KICAgICAgaWYgKGogPT09IDApIGRpYWdvbmFsW2tdICs9IDQgKiAoMSAvIHJlbGF0aXZlTXUoeiAtIDAuMjUsIDApICsgMSAvIHJlbGF0aXZlTXUoeiArIDAuMjUsIDApKTsNCiAgICAgIGlmIChqID09PSBoZWlnaHQgLSAxKSBkaWFnb25hbFtrXSArPSAyIC8gaGVpZ2h0Ow0KICAgIH0NCg0KICAgIC8vIEluY29tcGxldGUgQ2hvbGVza3kgcHJlY29uZGl0aW9uZXIsIHJldGFpbmluZyB0aGUgZml2ZS1wb2ludCBzdGVuY2lsLg0KICAgIGNvbnN0IGxkID0gbmV3IEZsb2F0NjRBcnJheShzaXplKTsNCiAgICBjb25zdCBsdyA9IG5ldyBGbG9hdDY0QXJyYXkoc2l6ZSk7DQogICAgY29uc3QgbHMgPSBuZXcgRmxvYXQ2NEFycmF5KHNpemUpOw0KICAgIGZvciAobGV0IGsgPSAwOyBrIDwgc2l6ZTsgaysrKSB7DQogICAgICBpZiAod2VzdFtrXSkgbHdba10gPSAtd2VzdFtrXSAvIGxkW2sgLSAxXTsNCiAgICAgIGlmIChzb3V0aFtrXSkgbHNba10gPSAtc291dGhba10gLyBsZFtrIC0gd2lkdGhdOw0KICAgICAgbGRba10gPSBNYXRoLnNxcnQoZGlhZ29uYWxba10gLSBsd1trXSAqKiAyIC0gbHNba10gKiogMik7DQogICAgfQ0KICAgIGZ1bmN0aW9uIG11bHRpcGx5KHgsIG91dCkgew0KICAgICAgZm9yIChsZXQgayA9IDA7IGsgPCBzaXplOyBrKyspIHsNCiAgICAgICAgbGV0IHZhbHVlID0gZGlhZ29uYWxba10gKiB4W2tdOw0KICAgICAgICBpZiAod2VzdFtrXSkgdmFsdWUgLT0gd2VzdFtrXSAqIHhbayAtIDFdOw0KICAgICAgICBpZiAod2VzdFtrICsgMV0pIHZhbHVlIC09IHdlc3RbayArIDFdICogeFtrICsgMV07DQogICAgICAgIGlmIChzb3V0aFtrXSkgdmFsdWUgLT0gc291dGhba10gKiB4W2sgLSB3aWR0aF07DQogICAgICAgIGlmIChzb3V0aFtrICsgd2lkdGhdKSB2YWx1ZSAtPSBzb3V0aFtrICsgd2lkdGhdICogeFtrICsgd2lkdGhdOw0KICAgICAgICBvdXRba10gPSB2YWx1ZTsNCiAgICAgIH0NCiAgICB9DQogICAgY29uc3QgeCA9IGluaXRpYWwgPyBpbml0aWFsLnNsaWNlKCkgOiBuZXcgRmxvYXQ2NEFycmF5KHNpemUpOw0KICAgIGNvbnN0IHJlc2lkdWFsID0gbmV3IEZsb2F0NjRBcnJheShzaXplKTsNCiAgICBjb25zdCBwcm9kdWN0ID0gbmV3IEZsb2F0NjRBcnJheShzaXplKTsNCiAgICBjb25zdCBkaXJlY3Rpb24gPSBuZXcgRmxvYXQ2NEFycmF5KHNpemUpOw0KICAgIGNvbnN0IHByZWNvbmRpdGlvbmVkID0gbmV3IEZsb2F0NjRBcnJheShzaXplKTsNCiAgICBtdWx0aXBseSh4LCBwcm9kdWN0KTsNCiAgICBmb3IgKGxldCBrID0gMDsgayA8IHNpemU7IGsrKykgcmVzaWR1YWxba10gPSBzb3VyY2Vba10gLSBwcm9kdWN0W2tdOw0KICAgIGxldCBwcmV2aW91cyA9IDA7DQogICAgbGV0IGVycm9yID0gSW5maW5pdHk7DQogICAgZm9yIChsZXQgaXRlcmF0aW9uID0gMDsgaXRlcmF0aW9uIDwgMTMwMDsgaXRlcmF0aW9uKyspIHsNCiAgICAgIGZvciAobGV0IGsgPSAwOyBrIDwgc2l6ZTsgaysrKSB7DQogICAgICAgIGxldCB2YWx1ZSA9IHJlc2lkdWFsW2tdOw0KICAgICAgICBpZiAobHdba10pIHZhbHVlIC09IGx3W2tdICogcHJlY29uZGl0aW9uZWRbayAtIDFdOw0KICAgICAgICBpZiAobHNba10pIHZhbHVlIC09IGxzW2tdICogcHJlY29uZGl0aW9uZWRbayAtIHdpZHRoXTsNCiAgICAgICAgcHJlY29uZGl0aW9uZWRba10gPSB2YWx1ZSAvIGxkW2tdOw0KICAgICAgfQ0KICAgICAgbGV0IG5vcm0gPSAwOw0KICAgICAgZm9yIChsZXQgayA9IHNpemUgLSAxOyBrID49IDA7IGstLSkgew0KICAgICAgICBsZXQgdmFsdWUgPSBwcmVjb25kaXRpb25lZFtrXTsNCiAgICAgICAgaWYgKGx3W2sgKyAxXSkgdmFsdWUgLT0gbHdbayArIDFdICogcHJlY29uZGl0aW9uZWRbayArIDFdOw0KICAgICAgICBpZiAobHNbayArIHdpZHRoXSkgdmFsdWUgLT0gbHNbayArIHdpZHRoXSAqIHByZWNvbmRpdGlvbmVkW2sgKyB3aWR0aF07DQogICAgICAgIHByZWNvbmRpdGlvbmVkW2tdID0gdmFsdWUgLyBsZFtrXTsNCiAgICAgICAgbm9ybSArPSByZXNpZHVhbFtrXSAqIHByZWNvbmRpdGlvbmVkW2tdOw0KICAgICAgfQ0KICAgICAgZXJyb3IgPSBNYXRoLnNxcnQobm9ybSk7DQogICAgICBpZiAoZXJyb3IgPCAxZS04KSBicmVhazsNCiAgICAgIGNvbnN0IGJldGEgPSBpdGVyYXRpb24gPyBub3JtIC8gcHJldmlvdXMgOiAwOw0KICAgICAgZm9yIChsZXQgayA9IDA7IGsgPCBzaXplOyBrKyspIGRpcmVjdGlvbltrXSA9IHByZWNvbmRpdGlvbmVkW2tdICsgYmV0YSAqIGRpcmVjdGlvbltrXTsNCiAgICAgIG11bHRpcGx5KGRpcmVjdGlvbiwgcHJvZHVjdCk7DQogICAgICBsZXQgY3VydmF0dXJlID0gMDsNCiAgICAgIGZvciAobGV0IGsgPSAwOyBrIDwgc2l6ZTsgaysrKSBjdXJ2YXR1cmUgKz0gZGlyZWN0aW9uW2tdICogcHJvZHVjdFtrXTsNCiAgICAgIGNvbnN0IGFscGhhID0gbm9ybSAvIGN1cnZhdHVyZTsNCiAgICAgIGZvciAobGV0IGsgPSAwOyBrIDwgc2l6ZTsgaysrKSB7DQogICAgICAgIHhba10gKz0gYWxwaGEgKiBkaXJlY3Rpb25ba107DQogICAgICAgIHJlc2lkdWFsW2tdIC09IGFscGhhICogcHJvZHVjdFtrXTsNCiAgICAgIH0NCiAgICAgIHByZXZpb3VzID0gbm9ybTsNCiAgICB9DQogICAgaWYgKCEoZXJyb3IgPCAxZS04KSkgdGhyb3cgbmV3IEVycm9yKCdMZSBjYWxjdWwgZHUgY2hhbXAgbuKAmWEgcGFzIGNvbnZlcmfDqS4nKTsNCiAgICByZXR1cm4geDsNCiAgfQ0KDQogIGNvbnN0IGVtcHR5ID0gc29sdmUoMCwgMSwgY29pbEhhbGYsIGZhbHNlLCBmYWxzZSk7DQogIGxldCBmbHV4ID0gZW1wdHk7DQogIGxldCBvZmZzZXQgPSAwOw0KICBsZXQgcmVtb3ZlZCA9IGZhbHNlOw0KICBsZXQgZnJhbWUgPSAwOw0KICBsZXQgZHJhZyA9IG51bGw7DQogIGxldCBsYXlvdXQ7DQogIGxldCBsYXN0U3RhdGUgPSAnJzsNCiAgbGV0IHBsYXliYWNrID0gMDsNCiAgbGV0IGxhc3RUaWNrOw0KICBsZXQgcHJvZ3Jlc3MgPSAwOw0KICBsZXQgcGF1c2VkID0gZmFsc2U7DQoNCiAgZnVuY3Rpb24gZmllbGRBdChkaXNwbGFjZW1lbnQsIG11LCByZXR1cm5pbmcsIGhhc1JvZCkgew0KICAgIGNvbnN0IGtleSA9IFtkaXNwbGFjZW1lbnQsIG11LCByb2RIYWxmLCByZXR1cm5pbmcsIGhhc1JvZF0uam9pbignOicpOw0KICAgIGlmICghY2FjaGUuaGFzKGtleSkpIHsNCiAgICAgIGlmIChjYWNoZS5zaXplID49IDgwKSBjYWNoZS5kZWxldGUoY2FjaGUua2V5cygpLm5leHQoKS52YWx1ZSk7DQogICAgICBjYWNoZS5zZXQoa2V5LCBzb2x2ZShkaXNwbGFjZW1lbnQsIG11LCByb2RIYWxmLCByZXR1cm5pbmcsIGhhc1JvZCwgZmx1eCkpOw0KICAgIH0NCiAgICByZXR1cm4gY2FjaGUuZ2V0KGtleSk7DQogIH0NCg0KICBmdW5jdGlvbiBjb250b3VycyhnLCBhcnJvd3MpIHsNCiAgICBjb25zdCB7IHgsIHksIHJhZGlhbCwgek1pbiwgek1heCB9ID0gZzsNCiAgICBjb25zdCBpTWluID0gTWF0aC5tYXgoMCwgTWF0aC5mbG9vcih6TWluIC8gc3RlcCArIGhhbGYpKTsNCiAgICBjb25zdCBpTWF4ID0gTWF0aC5taW4od2lkdGggLSAxLCBNYXRoLmNlaWwoek1heCAvIHN0ZXAgKyBoYWxmKSk7DQogICAgY29uc3Qgak1heCA9IE1hdGgubWluKGhlaWdodCAtIDEsIE1hdGguY2VpbChyYWRpYWwgLyBzdGVwKSk7DQogICAgLy8gRXF1YWwgaW5jcmVtZW50cyBvZiB0aGUgYXhpc3ltbWV0cmljIGZsdXggZnVuY3Rpb24sIGZpeGVkIGFjcm9zcyBzZXR0aW5ncy4KICAgIGNvbnN0IGRlbHRhUHNpID0gMzsKICAgIGNvbnN0IG1heEZsdXggPSBNYXRoLm1heCguLi5mbHV4KTsKICAgIGNvbnN0IGxldmVscyA9IEFycmF5LmZyb20oe2xlbmd0aDogTWF0aC5mbG9vcihtYXhGbHV4IC8gZGVsdGFQc2kpfSwgKF8sIGkpID0+IChpICsgMSkgKiBkZWx0YVBzaSk7CiAgICBjdHguYmVnaW5QYXRoKCk7DQogICAgZm9yIChsZXQgaiA9IC0xOyBqIDwgak1heDsgaisrKSB7DQogICAgICBjb25zdCByMCA9IGogPCAwID8gMCA6IChqICsgMC41KSAqIHN0ZXA7DQogICAgICBjb25zdCByMSA9IChqICsgMS41KSAqIHN0ZXA7DQogICAgICBmb3IgKGxldCBpID0gaU1pbjsgaSA8IGlNYXg7IGkrKykgew0KICAgICAgICBjb25zdCBrID0gaiAqIHdpZHRoICsgaTsNCiAgICAgICAgY29uc3QgYSA9IGogPCAwID8gMCA6IGZsdXhba107DQogICAgICAgIGNvbnN0IGIgPSBqIDwgMCA/IDAgOiBmbHV4W2sgKyAxXTsNCiAgICAgICAgY29uc3QgYyA9IGZsdXhbayArIHdpZHRoICsgMV07DQogICAgICAgIGNvbnN0IGQgPSBmbHV4W2sgKyB3aWR0aF07DQogICAgICAgIGNvbnN0IG1pbiA9IE1hdGgubWluKGEsIGIsIGMsIGQpOw0KICAgICAgICBjb25zdCBtYXggPSBNYXRoLm1heChhLCBiLCBjLCBkKTsNCiAgICAgICAgY29uc3QgeiA9IChpIC0gaGFsZikgKiBzdGVwOw0KICAgICAgICBmb3IgKGNvbnN0IGxldmVsIG9mIGxldmVscykgew0KICAgICAgICAgIGlmIChsZXZlbCA8PSBtaW4pIGNvbnRpbnVlOw0KICAgICAgICAgIGlmIChsZXZlbCA+IG1heCkgYnJlYWs7DQogICAgICAgICAgY29uc3QgcG9pbnRzID0gW107DQogICAgICAgICAgaWYgKChhID49IGxldmVsKSAhPT0gKGIgPj0gbGV2ZWwpKSBwb2ludHMucHVzaChbeiArIHN0ZXAgKiAobGV2ZWwgLSBhKSAvIChiIC0gYSksIHIwXSk7DQogICAgICAgICAgaWYgKChiID49IGxldmVsKSAhPT0gKGMgPj0gbGV2ZWwpKSBwb2ludHMucHVzaChbeiArIHN0ZXAsIHIwICsgKHIxIC0gcjApICogKGxldmVsIC0gYikgLyAoYyAtIGIpXSk7DQogICAgICAgICAgaWYgKChkID49IGxldmVsKSAhPT0gKGMgPj0gbGV2ZWwpKSBwb2ludHMucHVzaChbeiArIHN0ZXAgKiAobGV2ZWwgLSBkKSAvIChjIC0gZCksIHIxXSk7DQogICAgICAgICAgaWYgKChhID49IGxldmVsKSAhPT0gKGQgPj0gbGV2ZWwpKSBwb2ludHMucHVzaChbeiwgcjAgKyAocjEgLSByMCkgKiAobGV2ZWwgLSBhKSAvIChkIC0gYSldKTsNCiAgICAgICAgICBpZiAocG9pbnRzLmxlbmd0aCA9PT0gNCAmJiAoKChhICsgYiArIGMgKyBkKSAvIDQgPj0gbGV2ZWwpID09PSAoYSA+PSBsZXZlbCkpKSB7DQogICAgICAgICAgICBwb2ludHMucHVzaChwb2ludHMuc2hpZnQoKSk7DQogICAgICAgICAgfQ0KICAgICAgICAgIGZvciAobGV0IG4gPSAwOyBuIDwgcG9pbnRzLmxlbmd0aDsgbiArPSAyKSB7DQogICAgICAgICAgICBjb25zdCBbejAsIHJBXSA9IHBvaW50c1tuXTsNCiAgICAgICAgICAgIGNvbnN0IFt6MSwgckJdID0gcG9pbnRzW24gKyAxXTsNCiAgICAgICAgICAgIGZvciAoY29uc3Qgc2lnbiBvZiBbLTEsIDFdKSB7DQogICAgICAgICAgICAgIGN0eC5tb3ZlVG8oeCh6MCksIHkoc2lnbiAqIHJBKSk7DQogICAgICAgICAgICAgIGN0eC5saW5lVG8oeCh6MSksIHkoc2lnbiAqIHJCKSk7DQogICAgICAgICAgICB9DQogICAgICAgICAgICBpZiAoeiA9PT0gLTIgfHwgeiA9PT0gMy43NSkgew0KICAgICAgICAgICAgICBjb25zdCBieiA9IGMgKyBkIC0gYSAtIGI7DQogICAgICAgICAgICAgIGNvbnN0IGJyID0gYSArIGQgLSBiIC0gYzsNCiAgICAgICAgICAgICAgY29uc3QgZGlyZWN0aW9uID0gKCh6MSAtIHowKSAqIGJ6ICsgKHJCIC0gckEpICogYnIpID49IDAgPyAxIDogLTE7DQogICAgICAgICAgICAgIGNvbnN0IGtleSA9IGxldmVsICsgJzonICsgeiArICc6JyArIE1hdGguc2lnbihieik7DQogICAgICAgICAgICAgIGlmICghYXJyb3dzLmhhcyhrZXkpKSBhcnJvd3Muc2V0KGtleSwgWyh6MCArIHoxKSAvIDIsIChyQSArIHJCKSAvIDIsDQogICAgICAgICAgICAgICAgZGlyZWN0aW9uICogKHoxIC0gejApLCBkaXJlY3Rpb24gKiAockIgLSByQSldKTsNCiAgICAgICAgICAgIH0NCiAgICAgICAgICB9DQogICAgICAgIH0NCiAgICAgIH0NCiAgICB9DQogICAgY3R4LnN0cm9rZSgpOw0KICB9DQoNCiAgZnVuY3Rpb24gZHJhd0ZpZWxkTGluZXMoZywgY29sb3IpIHsNCiAgICBjdHguc3Ryb2tlU3R5bGUgPSBjb2xvcjsNCiAgICBjb25zdCBhcnJvd3MgPSBuZXcgTWFwKCk7DQogICAgY29udG91cnMoZywgYXJyb3dzKTsNCiAgICBjdHgubGluZVdpZHRoID0gMS4zOw0KICAgIGNvbnN0IHVzZWQgPSBbXTsNCiAgICBmb3IgKGNvbnN0IFt6LCByLCBkeiwgZHJdIG9mIGFycm93cy52YWx1ZXMoKSkgew0KICAgICAgY29uc3QgYW5nbGUgPSBNYXRoLmF0YW4yKC1kciwgZHopOw0KICAgICAgaWYgKHVzZWQuc29tZSgoW29sZFosIG9sZFJdKSA9PiBNYXRoLmh5cG90KHogLSBvbGRaLCByIC0gb2xkUikgKiBnLnNjYWxlIDwgMTUpKSBjb250aW51ZTsNCiAgICAgIHVzZWQucHVzaChbeiwgcl0pOw0KICAgICAgZm9yIChjb25zdCBzaWduIG9mIFstMSwgMV0pIHsNCiAgICAgICAgY3R4LnNhdmUoKTsNCiAgICAgICAgY3R4LnRyYW5zbGF0ZShnLngoeiksIGcueShzaWduICogcikpOw0KICAgICAgICBjdHgucm90YXRlKHNpZ24gKiBhbmdsZSk7DQogICAgICAgIGN0eC5iZWdpblBhdGgoKTsNCiAgICAgICAgY3R4Lm1vdmVUbygtNCwgLTMpOw0KICAgICAgICBjdHgubGluZVRvKDAsIDApOw0KICAgICAgICBjdHgubGluZVRvKC00LCAzKTsNCiAgICAgICAgY3R4LnN0cm9rZSgpOw0KICAgICAgICBjdHgucmVzdG9yZSgpOw0KICAgICAgfQ0KICAgIH0NCiAgfQ0KDQogIGZ1bmN0aW9uIGRyYXcoKSB7DQogICAgY29uc3QgdyA9IGNhbnZhcy5jbGllbnRXaWR0aDsNCiAgICBjb25zdCBoID0gY2FudmFzLmNsaWVudEhlaWdodDsNCiAgICBpZiAoIXcgfHwgIWgpIHJldHVybjsNCiAgICBjb25zdCBkcHIgPSB3aW5kb3cuZGV2aWNlUGl4ZWxSYXRpbyB8fCAxOw0KICAgIGNvbnN0IHBpeGVsV2lkdGggPSBNYXRoLnJvdW5kKHcgKiBkcHIpOw0KICAgIGNvbnN0IHBpeGVsSGVpZ2h0ID0gTWF0aC5yb3VuZChoICogZHByKTsNCiAgICBpZiAoY2FudmFzLndpZHRoICE9PSBwaXhlbFdpZHRoKSBjYW52YXMud2lkdGggPSBwaXhlbFdpZHRoOw0KICAgIGlmIChjYW52YXMuaGVpZ2h0ICE9PSBwaXhlbEhlaWdodCkgY2FudmFzLmhlaWdodCA9IHBpeGVsSGVpZ2h0Ow0KICAgIGN0eC5zZXRUcmFuc2Zvcm0oZHByLCAwLCAwLCBkcHIsIDAsIDApOw0KICAgIGN0eC5jbGVhclJlY3QoMCwgMCwgdywgaCk7DQogICAgY29uc3Qgc2NhbGUgPSB3IC8gMjY7DQogICAgY29uc3QgeCA9IHogPT4gdyAvIDIgKyB6ICogc2NhbGU7DQogICAgY29uc3QgeSA9IHIgPT4gaCAvIDIgLSByICogc2NhbGU7DQogICAgbGF5b3V0ID0geyB4LCB5LCBzY2FsZSwgcmFkaWFsOiBoIC8gKDIgKiBzY2FsZSksIHpNaW46IC0xMywgek1heDogMTMgfTsNCiAgICBjb25zdCBjb2xvciA9IGNscyA9PiBnZXRDb21wdXRlZFN0eWxlKHJvb3QucXVlcnlTZWxlY3RvcignLicgKyBjbHMpKS5jb2xvcjsNCiAgICBjb25zdCBmaWVsZENvbG9yID0gY29sb3IoJ2ZpZWxkJyk7DQogICAgY29uc3Qgd2luZGluZ0NvbG9yID0gY29sb3IoJ2NvaWwnKTsNCiAgICBjb25zdCBjb3JlQ29sb3IgPSBjb2xvcigncm9kJyk7DQogICAgY29uc3QgbmV1dHJhbCA9IGdldENvbXB1dGVkU3R5bGUocm9vdCkuY29sb3I7DQogICAgY29uc3QgY29yZVogPSBvZmZzZXQgKiBzdGVwOw0KICAgIGNvbnN0IHJvZEVkZ2UgPSByb2RIYWxmICogc3RlcDsNCiAgICBpZiAocmV0dXJuVG9nZ2xlLmNoZWNrZWQpIHsNCiAgICAgIGNvbnN0IGRyYXdZb2tlUGFydCA9ICh6MSwgejIsIHIxLCByMikgPT4gew0KICAgICAgICBjdHguZmlsbFJlY3QoeCh6MSksIHkocjIpLCAoejIgLSB6MSkgKiBzY2FsZSwgKHIyIC0gcjEpICogc2NhbGUpOw0KICAgICAgfTsNCiAgICAgIGNvbnN0IGEgPSBwb2xlICogc3RlcCwgYiA9IHlva2VFbmQgKiBzdGVwOw0KICAgICAgY29uc3QgcmkgPSB5b2tlSW5uZXIgKiBzdGVwLCBybyA9IHlva2VPdXRlciAqIHN0ZXA7DQogICAgICBjdHguZmlsbFN0eWxlID0gJyNkN2U1ZGYnOw0KICAgICAgZHJhd1lva2VQYXJ0KC1iLCAtYSwgLXJvLCBybyk7DQogICAgICBkcmF3WW9rZVBhcnQoYSwgYiwgLXJvLCBybyk7DQogICAgICBkcmF3WW9rZVBhcnQoLWEsIGEsIHJpLCBybyk7DQogICAgICBkcmF3WW9rZVBhcnQoLWEsIGEsIC1ybywgLXJpKTsNCiAgICB9DQogICAgaWYgKCFyZW1vdmVkKSB7DQogICAgICBjdHguZ2xvYmFsQWxwaGEgPSAwLjIyOw0KICAgICAgY3R4LmZpbGxTdHlsZSA9IGNvcmVDb2xvcjsNCiAgICAgIGN0eC5maWxsUmVjdCh4KGNvcmVaIC0gcm9kRWRnZSksIHkoMSksIDIgKiByb2RFZGdlICogc2NhbGUsIDIgKiBzY2FsZSk7DQogICAgICBjdHguZ2xvYmFsQWxwaGEgPSAwLjg1Ow0KICAgICAgY3R4LnN0cm9rZVN0eWxlID0gY29yZUNvbG9yOw0KICAgICAgY3R4LmxpbmVXaWR0aCA9IDE7DQogICAgICBjdHguc3Ryb2tlUmVjdCh4KGNvcmVaIC0gcm9kRWRnZSksIHkoMSksIDIgKiByb2RFZGdlICogc2NhbGUsIDIgKiBzY2FsZSk7DQogICAgfQ0KICAgIGN0eC5nbG9iYWxBbHBoYSA9IDAuMzU7DQogICAgY3R4LnN0cm9rZVN0eWxlID0gbmV1dHJhbDsNCiAgICBjdHgubGluZVdpZHRoID0gMTsNCiAgICBjdHguc2V0TGluZURhc2goWzQsIDRdKTsNCiAgICBjdHguYmVnaW5QYXRoKCk7DQogICAgY3R4Lm1vdmVUbygwLCB5KDApKTsNCiAgICBjdHgubGluZVRvKHcgLSAxNywgeSgwKSk7DQogICAgY3R4LnN0cm9rZSgpOw0KICAgIGN0eC5zZXRMaW5lRGFzaChbXSk7DQogICAgY3R4LmZpbGxTdHlsZSA9IG5ldXRyYWw7DQogICAgY3R4Lmdsb2JhbEFscGhhID0gMC44Ow0KICAgIGN0eC5mb250ID0gJzEycHggc3lzdGVtLXVpJzsNCiAgICBjdHguZmlsbFRleHQoJ3onLCB3IC0gMTMsIHkoMCkgKyA0KTsNCiAgICBkcmF3RmllbGRMaW5lcyhsYXlvdXQsIGZpZWxkQ29sb3IpOw0KICAgIGN0eC5nbG9iYWxBbHBoYSA9IDE7DQogICAgY3R4LmZpbGxTdHlsZSA9IHdpbmRpbmdDb2xvcjsNCiAgICBjb25zdCB0dXJuc1Nob3duID0gMjQ7DQogICAgZm9yIChsZXQgaSA9IDA7IGkgPCB0dXJuc1Nob3duOyBpKyspIHsNCiAgICAgIGNvbnN0IHogPSAtMyArIDYgKiAoaSArIDAuNSkgLyB0dXJuc1Nob3duOw0KICAgICAgZm9yIChjb25zdCBzaWduIG9mIFstMSwgMV0pIHsNCiAgICAgICAgY3R4LmJlZ2luUGF0aCgpOw0KICAgICAgICBjdHguYXJjKHgoeiksIHkoc2lnbiAqIDEuNjI1KSwgTWF0aC5taW4oMi41LCAwLjA4NSAqIHNjYWxlKSwgMCwgMiAqIE1hdGguUEkpOw0KICAgICAgICBjdHguZmlsbCgpOw0KICAgICAgfQ0KICAgIH0NCiAgICBpZiAoIXJlbW92ZWQpIHsNCiAgICAgIGN0eC5maWxsU3R5bGUgPSBjb3JlQ29sb3I7DQogICAgICBmb3IgKGNvbnN0IGZhY2Ugb2YgW2NvcmVaIC0gcm9kRWRnZSwgY29yZVogKyByb2RFZGdlXSkgew0KICAgICAgICBjdHguYmVnaW5QYXRoKCk7DQogICAgICAgIGN0eC5hcmMoeChmYWNlKSwgeSgwKSwgMy41LCAwLCAyICogTWF0aC5QSSk7DQogICAgICAgIGN0eC5maWxsKCk7DQogICAgICB9DQogICAgfQ0KICB9DQoNCiAgZnVuY3Rpb24gYXhpYWxGaWVsZChzb2x1dGlvbiwgZ3JpZFBvc2l0aW9uKSB7DQogICAgLy8gTmVhciB0aGUgYXhpcywgcHNpID0gQl96IHLCsi8yIHRvIGxlYWRpbmcgb3JkZXIuIFRoZSBmaXJzdCByb3cgaXMgYXQgciA9IHN0ZXAvMi4NCiAgICByZXR1cm4gODAwMCAqIGN1cnJlbnRTY2FsZSAqIHNvbHV0aW9uW2hhbGYgKyBncmlkUG9zaXRpb25dOw0KICB9DQoNCiAgZnVuY3Rpb24gcmVuZGVyKCkgew0KICAgIGZyYW1lID0gMDsNCiAgICBjb25zdCByZXR1cm5pbmcgPSByZXR1cm5Ub2dnbGUuY2hlY2tlZDsNCiAgICBjb25zdCBzdGF0ZSA9IFtvZmZzZXQsIG1hdGVyaWFsLnZhbHVlLCByZW1vdmVkLCByb2RIYWxmLCByZXR1cm5pbmddLmpvaW4oJzonKTsNCiAgICBpZiAoc3RhdGUgIT09IGxhc3RTdGF0ZSkgew0KICAgICAgbGFzdFN0YXRlID0gc3RhdGU7DQogICAgICBmbHV4ID0gcmVtb3ZlZCAmJiAhcmV0dXJuaW5nID8gZW1wdHkgOiBmaWVsZEF0KG9mZnNldCwgK21hdGVyaWFsLnZhbHVlLCByZXR1cm5pbmcsICFyZW1vdmVkKTsNCiAgICAgIGxlbmd0aExhYmVsLnRleHRDb250ZW50ID0gZm9ybWF0LmZvcm1hdCgyICogcm9kSGFsZiAqIHN0ZXApICsgJyBjbSc7DQogICAgICBpZiAocmV0dXJuaW5nICYmICFyZW1vdmVkKSB7DQogICAgICAgIGNvbnN0IGxlZnRHYXAgPSAocG9sZSArIG9mZnNldCAtIHJvZEhhbGYpICogc3RlcDsNCiAgICAgICAgY29uc3QgcmlnaHRHYXAgPSAocG9sZSAtIG9mZnNldCAtIHJvZEhhbGYpICogc3RlcDsNCiAgICAgICAgZ2Fwc0xhYmVsLnRleHRDb250ZW50ID0gbGVmdEdhcCArIHJpZ2h0R2FwID09PSAwID8gJ0NpcmN1aXQgZmVybcOpJw0KICAgICAgICAgIDogJ0VudHJlZmVycyBnYXVjaGUgZXQgZHJvaXQgwrcgJyArIGZvcm1hdC5mb3JtYXQobGVmdEdhcCkgKyAnIGV0ICcgKyBmb3JtYXQuZm9ybWF0KHJpZ2h0R2FwKSArICcgY20nOw0KICAgICAgfSBlbHNlIHsNCiAgICAgICAgZ2Fwc0xhYmVsLnRleHRDb250ZW50ID0gJyc7DQogICAgICB9DQogICAgICBwb3NpdGlvbkxhYmVsLnRleHRDb250ZW50ID0gcmVtb3ZlZCA/ICdCYXJyZWF1IHJldGlyw6knIDogJ3ogPSAnICsgZm9ybWF0LmZvcm1hdChvZmZzZXQgKiBzdGVwKSArICcgY20nOw0KICAgICAgbWVhc3VyZW1lbnQudGV4dENvbnRlbnQgPSBmb3JtYXQuZm9ybWF0KGF4aWFsRmllbGQoZmx1eCwgMCkpICsgJyBtVCc7DQogICAgICByZWZlcmVuY2UudGV4dENvbnRlbnQgPSBmb3JtYXQuZm9ybWF0KGF4aWFsRmllbGQoZW1wdHksIDApKSArICcgbVQnOw0KICAgICAgbGVmdEZhY2UudGV4dENvbnRlbnQgPSByZW1vdmVkID8gJ+KAlCcgOiBmb3JtYXQuZm9ybWF0KGF4aWFsRmllbGQoZmx1eCwgb2Zmc2V0IC0gcm9kSGFsZikpICsgJyBtVCc7DQogICAgICByaWdodEZhY2UudGV4dENvbnRlbnQgPSByZW1vdmVkID8gJ+KAlCcgOiBmb3JtYXQuZm9ybWF0KGF4aWFsRmllbGQoZmx1eCwgb2Zmc2V0ICsgcm9kSGFsZikpICsgJyBtVCc7DQogICAgICBvdmVybGFwLnRleHRDb250ZW50ID0gZm9ybWF0LmZvcm1hdChyZW1vdmVkID8gMCA6IE1hdGgubWF4KDAsIE1hdGgubWluKGNvaWxIYWxmLCBvZmZzZXQgKyByb2RIYWxmKSAtIE1hdGgubWF4KC1jb2lsSGFsZiwgb2Zmc2V0IC0gcm9kSGFsZikpICogc3RlcCkgKyAnIGNtJzsNCiAgICAgIHRvZ2dsZS50ZXh0Q29udGVudCA9IHJlbW92ZWQgPyAnUmVtZXR0cmUgbGUgYmFycmVhdScgOiAnUmV0aXJlciBsZSBiYXJyZWF1JzsNCiAgICB9DQogICAgZHJhdygpOw0KICB9DQogIGZ1bmN0aW9uIHNjaGVkdWxlKCkgew0KICAgIGlmICghZnJhbWUpIGZyYW1lID0gcmVxdWVzdEFuaW1hdGlvbkZyYW1lKHJlbmRlcik7DQogIH0NCiAgZnVuY3Rpb24gc3RvcFBsYXliYWNrKHBhdXNlID0gZmFsc2UpIHsNCiAgICBjYW5jZWxBbmltYXRpb25GcmFtZShwbGF5YmFjayk7DQogICAgcGxheWJhY2sgPSAwOw0KICAgIHBhdXNlZCA9IHBhdXNlOw0KICAgIHBsYXkudGV4dENvbnRlbnQgPSBwYXVzZSA/ICfilrYgUmVwcmVuZHJlIGzigJlpbnNlcnRpb24nIDogJ+KWtiBBbmltZXIgbOKAmWluc2VydGlvbic7DQogIH0NCiAgZnVuY3Rpb24gbW92ZW1lbnRMaW1pdCgpIHsNCiAgICByZXR1cm4gcmV0dXJuVG9nZ2xlLmNoZWNrZWQgPyBwb2xlIC0gcm9kSGFsZiA6IDM2Ow0KICB9DQogIGZ1bmN0aW9uIHVwZGF0ZUxpbWl0cygpIHsNCiAgICBjb25zdCBsaW1pdCA9IG1vdmVtZW50TGltaXQoKTsNCiAgICBzbGlkZXIubWluID0gLWxpbWl0ICogc3RlcDsNCiAgICBzbGlkZXIubWF4ID0gbGltaXQgKiBzdGVwOw0KICAgIHNsaWRlci5kaXNhYmxlZCA9IGxpbWl0ID09PSAwOw0KICAgIGZvciAoY29uc3QgcHJlc2V0IG9mIHByZXNldHMpIHByZXNldC5kaXNhYmxlZCA9IGxpbWl0IDwgTWF0aC5hYnMoK3ByZXNldC5kYXRhc2V0LnByZXNldCAvIHN0ZXApOw0KICAgIHBsYXkuZGlzYWJsZWQgPSBsaW1pdCA9PT0gMDsNCiAgICBjbG9zZUNpcmN1aXQuZGlzYWJsZWQgPSAhcmV0dXJuVG9nZ2xlLmNoZWNrZWQ7DQogICAgb2Zmc2V0ID0gTWF0aC5tYXgoLWxpbWl0LCBNYXRoLm1pbihsaW1pdCwgb2Zmc2V0KSk7DQogICAgc2xpZGVyLnZhbHVlID0gb2Zmc2V0ICogc3RlcDsNCiAgICBzY2hlZHVsZSgpOw0KICB9DQogIGZ1bmN0aW9uIHNldFBvc2l0aW9uKHZhbHVlKSB7DQogICAgY29uc3QgbGltaXQgPSBtb3ZlbWVudExpbWl0KCk7DQogICAgb2Zmc2V0ID0gTWF0aC5tYXgoLWxpbWl0LCBNYXRoLm1pbihsaW1pdCwgTWF0aC5yb3VuZCh2YWx1ZSAvIHN0ZXApKSk7DQogICAgc2xpZGVyLnZhbHVlID0gb2Zmc2V0ICogc3RlcDsNCiAgICByZW1vdmVkID0gZmFsc2U7DQogICAgc2NoZWR1bGUoKTsNCiAgfQ0KICBmdW5jdGlvbiBhbmltYXRlKG5vdykgew0KICAgIGlmIChsYXN0VGljayAhPT0gdW5kZWZpbmVkKSBwcm9ncmVzcyA9IE1hdGgubWluKDEsIHByb2dyZXNzICsgKG5vdyAtIGxhc3RUaWNrKSAvIDMyMDApOw0KICAgIGxhc3RUaWNrID0gbm93Ow0KICAgIHNldFBvc2l0aW9uKG1vdmVtZW50TGltaXQoKSAqIHN0ZXAgKiAoMSAtIHByb2dyZXNzKSk7DQogICAgaWYgKHByb2dyZXNzIDwgMSkgcGxheWJhY2sgPSByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoYW5pbWF0ZSk7DQogICAgZWxzZSBzdG9wUGxheWJhY2soKTsNCiAgfQ0KICBwbGF5LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gew0KICAgIGlmIChwbGF5YmFjaykgew0KICAgICAgc3RvcFBsYXliYWNrKHRydWUpOw0KICAgICAgcmV0dXJuOw0KICAgIH0NCiAgICBpZiAoIXBhdXNlZCkgew0KICAgICAgcHJvZ3Jlc3MgPSAwOw0KICAgICAgc2V0UG9zaXRpb24obW92ZW1lbnRMaW1pdCgpICogc3RlcCk7DQogICAgfQ0KICAgIGxhc3RUaWNrID0gdW5kZWZpbmVkOw0KICAgIHBsYXkudGV4dENvbnRlbnQgPSAn4o+4IE1ldHRyZSBlbiBwYXVzZSc7DQogICAgcGxheWJhY2sgPSByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoYW5pbWF0ZSk7DQogIH0pOw0KICBzbGlkZXIuYWRkRXZlbnRMaXN0ZW5lcignaW5wdXQnLCAoKSA9PiB7IHN0b3BQbGF5YmFjaygpOyBzZXRQb3NpdGlvbigrc2xpZGVyLnZhbHVlKTsgfSk7DQogIGZvciAoY29uc3QgcHJlc2V0IG9mIHByZXNldHMpIHByZXNldC5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHsNCiAgICBzdG9wUGxheWJhY2soKTsNCiAgICBzZXRQb3NpdGlvbigrcHJlc2V0LmRhdGFzZXQucHJlc2V0KTsNCiAgfSk7DQogIG1hdGVyaWFsLmFkZEV2ZW50TGlzdGVuZXIoJ2NoYW5nZScsIHNjaGVkdWxlKTsNCiAgbGVuZ3RoLmFkZEV2ZW50TGlzdGVuZXIoJ2lucHV0JywgKCkgPT4gew0KICAgIHN0b3BQbGF5YmFjaygpOw0KICAgIHJvZEhhbGYgPSBNYXRoLnJvdW5kKCtsZW5ndGgudmFsdWUgLyAoMiAqIHN0ZXApKTsNCiAgICByZW1vdmVkID0gZmFsc2U7DQogICAgdXBkYXRlTGltaXRzKCk7DQogIH0pOw0KICByZXR1cm5Ub2dnbGUuYWRkRXZlbnRMaXN0ZW5lcignY2hhbmdlJywgKCkgPT4gew0KICAgIHN0b3BQbGF5YmFjaygpOw0KICAgIHVwZGF0ZUxpbWl0cygpOw0KICB9KTsNCiAgY2xvc2VDaXJjdWl0LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gew0KICAgIHN0b3BQbGF5YmFjaygpOw0KICAgIGxlbmd0aC52YWx1ZSA9ICc5JzsNCiAgICByb2RIYWxmID0gcG9sZTsNCiAgICByZW1vdmVkID0gZmFsc2U7DQogICAgdXBkYXRlTGltaXRzKCk7DQogIH0pOw0KICB0b2dnbGUuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiB7DQogICAgc3RvcFBsYXliYWNrKCk7DQogICAgcmVtb3ZlZCA9ICFyZW1vdmVkOw0KICAgIHNjaGVkdWxlKCk7DQogIH0pOw0KICBjYW52YXMuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcmRvd24nLCBldmVudCA9PiB7DQogICAgaWYgKHJlbW92ZWQgfHwgbW92ZW1lbnRMaW1pdCgpID09PSAwIHx8ICFsYXlvdXQgfHwgZXZlbnQuYnV0dG9uICE9PSAwKSByZXR1cm47DQogICAgY29uc3QgYm91bmRzID0gY2FudmFzLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpOw0KICAgIGNvbnN0IHogPSAoZXZlbnQuY2xpZW50WCAtIGJvdW5kcy5sZWZ0IC0gbGF5b3V0LngoMCkpIC8gbGF5b3V0LnNjYWxlOw0KICAgIGNvbnN0IHIgPSAobGF5b3V0LnkoMCkgLSBldmVudC5jbGllbnRZICsgYm91bmRzLnRvcCkgLyBsYXlvdXQuc2NhbGU7DQogICAgaWYgKE1hdGguYWJzKHogLSBvZmZzZXQgKiBzdGVwKSA+IHJvZEhhbGYgKiBzdGVwIHx8IE1hdGguYWJzKHIpID4gMS4yNSkgcmV0dXJuOw0KICAgIHN0b3BQbGF5YmFjaygpOw0KICAgIGRyYWcgPSB7IHBvaW50ZXI6IGV2ZW50LnBvaW50ZXJJZCwgeDogZXZlbnQuY2xpZW50WCwgejogb2Zmc2V0ICogc3RlcCB9Ow0KICAgIGNhbnZhcy5zZXRQb2ludGVyQ2FwdHVyZShldmVudC5wb2ludGVySWQpOw0KICAgIGNhbnZhcy5jbGFzc0xpc3QuYWRkKCdncmFiYmluZycpOw0KICB9KTsNCiAgY2FudmFzLmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJtb3ZlJywgZXZlbnQgPT4gew0KICAgIGlmIChkcmFnPy5wb2ludGVyID09PSBldmVudC5wb2ludGVySWQpIHsNCiAgICAgIHNldFBvc2l0aW9uKGRyYWcueiArIChldmVudC5jbGllbnRYIC0gZHJhZy54KSAvIGxheW91dC5zY2FsZSk7DQogICAgfQ0KICB9KTsNCiAgY2FudmFzLmFkZEV2ZW50TGlzdGVuZXIoJ2xvc3Rwb2ludGVyY2FwdHVyZScsICgpID0+IHsNCiAgICBkcmFnID0gbnVsbDsNCiAgICBjYW52YXMuY2xhc3NMaXN0LnJlbW92ZSgnZ3JhYmJpbmcnKTsNCiAgfSk7DQogIG5ldyBSZXNpemVPYnNlcnZlcihzY2hlZHVsZSkub2JzZXJ2ZShjYW52YXMpOw0KICB1cGRhdGVMaW1pdHMoKTsNCn0pKCk7DQo8L3NjcmlwdD4NCjwvYm9keT4NCjwvaHRtbD4NCg0K'),c=>c.charCodeAt(0)));
+ }
+};
+function show(key){
+ if(!views[key])return;
+ stop();cleanup();cleanup=()=>{};active=key;
+ document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===key));
+ views[key]();
+}
+$('nav').innerHTML=modules.map(([k,t])=>'<button type="button" data-tab="'+k+'" aria-pressed="false">'+t+'</button>').join('');
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+show('rod');
+</script>
+
+</body></html>
