@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction de Fresnel — Puissance et induction</title>
+<link rel="stylesheet" href="style.css">
+<script src="dessin.js" defer></script>
+<script src="fresnel.js" defer></script>
+<header><div class="brand">LYCÉE HOCHE · PSI* · H. GEORGE</div><a href="index.html">Puissance et induction</a><h1>Construction de Fresnel</h1></header>
+<main class="layout">
+<section class="panel"><h2>Réglages</h2>
+<label class="control">Résistance équivalente <output id="resistance-val"></output><input id="resistance" type="range" min="5" max="80" value="17.84" step=".01"></label>
+<label class="control">Inductance équivalente <output id="inductance-val"></output><input id="inductance" type="range" min="5" max="220" value="39.64" step=".01"></label>
+<label class="control">Capacité en parallèle par phase <output id="cap-val"></output><input id="cap" type="range" min="0" max="200" value="25.7" step=".1"></label>
+<div class="buttons"><button id="reset">Revenir au cas ABB</button></div>
+<p class="note">Moteur ABB de 5,5 kW à pleine charge. Réseau triphasé 400 V, 50 Hz. Le schéma équivalent représente une phase sous 231 V. Les pertes de ligne sont estimées avec 0,5 Ω par phase.</p>
+</section>
+<section class="panel"><div class="fresnel-grid"><div><h2>Schéma électrique</h2>
+<canvas id="circuit" role="img" aria-label="Schéma du circuit électrique"></canvas></div>
+<div><h2>Diagramme de Fresnel</h2>
+<label class="control" id="zoom-control">Zoom du diagramme <output id="zoom-val" for="zoom">×1</output><input id="zoom" type="range" min=".5" max="5" step=".1" value="1"></label>
+<canvas id="vectors" role="img" aria-label="Construction vectorielle et cône de facteur de puissance"></canvas>
+<div class="legend"><span style="--key:#182b3d">U · Alimentation</span><span style="--key:#236aa0">Iᴿᴸ · Moteur</span><span id="legend-cap" style="--key:#a65418">Iᶜ · Condensateur</span><span style="--key:#217650">I · Courant total</span></div>
+</div></div>
+<p id="status" class="status"></p>
+<p class="note">Le cône s’étend de −25,84° à +25,84° autour de U. Les deux axes du courant ont la même échelle. La longueur de la flèche U sert uniquement de repère.</p>
+<div id="metrics" class="metrics">
+<div>Facteur de puissance<output id="factor"></output></div>
+<div>Déphasage φ = φᵤ − φᵢ<output id="phase"></output></div>
+<div>Courant efficace de ligne<output id="current"></output></div>
+<div>Pertes Joule de la ligne (3 phases)<output id="loss"></output></div>
+<div>Puissance active absorbée (3 phases)<output id="active-power"></output></div>
+<div>Compensation capacitive (3 phases)<output id="reactive-power"></output></div>
+</div>
+<h2>Vecteurs tournants et signaux</h2>
+<div class="buttons"><button id="play" aria-pressed="false">Lecture</button></div>
+<label class="control">Temps sur une période <output id="time-val"></output><input id="time" type="range" min="0" max="360" value="35" step="1"></label>
+<canvas class="small-plot" id="signals" role="img" aria-label="Vecteurs U et I et courbes de la tension d’alimentation u et du courant total i sur une période"></canvas>
+<div class="legend"><span style="--key:#182b3d">u(t) · Tension d’alimentation</span><span style="--key:#217650">i(t) · Courant total</span></div>
+<p class="note">Les deux courbes ont des échelles verticales distinctes pour comparer leur phase.</p>
+</section>
+</main>
+</html>

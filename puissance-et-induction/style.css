@@ -1,0 +1,36 @@
+:root{font-family:system-ui,Arial,sans-serif;color:#182b3d;background:#eff3f7;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0}
+header,main{max-width:1330px;margin:auto;padding:20px 24px}
+header{padding-bottom:0}
+.brand{font-size:12px;letter-spacing:2px;color:#4b647b;margin-bottom:8px}
+h1{font-size:clamp(24px,4vw,36px);margin:10px 0 4px}
+h2{font-size:18px;margin:0 0 12px}
+p{line-height:1.55;margin:8px 0}
+a{color:#216da3}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid #d9e2eb;border-radius:13px;padding:16px;min-width:0;box-shadow:0 3px 15px #17344708}
+.control{display:block;padding:10px;margin:8px 0;background:#f3f6f9;border-radius:8px;font-size:14px}
+.control output{color:#1b689e;font-weight:700;float:right}
+input[type=range]{width:100%;accent-color:#236aa0;display:block;margin:9px 0 2px}
+button,select{font:inherit;font-size:14px;color:#182b3d;background:white;border:1px solid #bccbd8;border-radius:7px;padding:8px;cursor:pointer}
+select{display:block;width:100%;margin-top:5px}
+button[aria-pressed=true]{background:#236aa0;color:white;border-color:#236aa0}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+canvas{display:block;width:100%;height:clamp(275px,43vw,425px)}
+canvas.small-plot{height:170px}
+.coil-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.coil-plots h3{font-size:14px;margin:0}
+.fresnel-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px}
+.fresnel-grid canvas{height:clamp(270px,33vw,360px)}
+.legend{display:flex;flex-wrap:wrap;gap:7px 16px;font-size:13px}
+.legend span::before{content:'';display:inline-block;width:11px;height:3px;margin-right:6px;vertical-align:middle;background:var(--key)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0}
+.metrics div{background:#edf4fa;border-radius:7px;padding:8px;font-size:13px}
+.metrics output{display:block;color:#1b689e;font-size:17px;font-weight:700}
+.note{font-size:13px;color:#445c71}
+.status{background:#edf4fa;border-left:3px solid #4581af;padding:8px 12px;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:730px){header,main{padding-left:12px;padding-right:12px}.layout,.grid{grid-template-columns:1fr}.panel{padding:12px}}
+@media(max-width:1000px) and (min-width:731px), (max-width:620px){.fresnel-grid{grid-template-columns:1fr}}

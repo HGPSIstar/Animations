@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inductance mutuelle — Puissance et induction</title>
+<link rel="stylesheet" href="style.css">
+<script src="dessin.js" defer></script>
+<script src="mutuelle.js" defer></script>
+<header><div class="brand">LYCÉE HOCHE · PSI* · H. GEORGE</div><a href="index.html">Puissance et induction</a><h1>Inductance mutuelle</h1></header>
+<main class="layout">
+<section class="panel"><h2>Position de la bobine 2</h2>
+<label class="control">Position axiale <output id="distance-val"></output><input id="distance" type="range" min="-20" max="20" value="5" step=".1"></label>
+<label class="control">Décalage vertical <output id="offset-val"></output><input id="offset" type="range" min="-10" max="10" value="0" step=".1"></label>
+<label class="control">Inclinaison <output id="tilt-val"></output><input id="tilt" type="range" min="-180" max="180" value="0"></label>
+<label class="control">Diamètre de la bobine 2 <output id="diameter-val" for="diameter"></output><input id="diameter" type="range" min="10" max="80" value="10" step="1"></label>
+<div class="buttons"><button id="reset">Réinitialiser</button></div>
+<p class="note">Les flèches fixent les normales positives. Le calcul utilise des spires circulaires superposées dans l’air. Un lissage à l’échelle de 1 mm rend le calcul continu au croisement des fils dans la simulation.</p>
+</section>
+<section class="panel"><h2>Géométrie et couplage</h2>
+<canvas id="coils" role="img" aria-label="Vue de côté, axe de la bobine fixe horizontal et déplacement de la seconde bobine vertical"></canvas>
+<div class="legend"><span style="--key:#236aa0">Bobine 1 · 200 spires · diamètre 80 mm</span><span style="--key:#a65418">Bobine 2 · 200 spires</span></div>
+<div class="metrics"><div>Inductance mutuelle <output id="mutual"></output></div><div>Flux lié à la bobine 2 pour I₁ = 1 A <output id="flux"></output></div></div>
+<h2>Variation de l’inductance mutuelle</h2>
+<div class="coil-plots">
+<div><h3>Position axiale</h3><canvas class="small-plot" id="curve-distance" role="img" aria-label="Inductance mutuelle en fonction de la position axiale"></canvas></div>
+<div><h3>Décalage vertical</h3><canvas class="small-plot" id="curve-offset" role="img" aria-label="Inductance mutuelle en fonction du décalage vertical"></canvas></div>
+<div><h3>Inclinaison</h3><canvas class="small-plot" id="curve-tilt" role="img" aria-label="Inductance mutuelle en fonction de l’inclinaison"></canvas></div>
+</div>
+<div class="legend"><span style="--key:#236aa0">Deux autres réglages fixés</span><span style="--key:#a65418">Position actuelle</span></div>
+</section>
+</main>
+</html>
