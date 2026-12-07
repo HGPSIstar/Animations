@@ -24,6 +24,64 @@ function mutualInductance(z, x, r, theta) {
 }
 
 const curveCache = new Map();
+const fieldColor = '#5798ae';
+
+function fieldDirection(z, h) {
+  let axial = 0, vertical = 0;
+  for (const [cosine] of quadrature) {
+    const distanceSquared = z*z + h*h + radius1*radius1 - 2*h*radius1*cosine + 1e-6;
+    const weight = 1/(distanceSquared*Math.sqrt(distanceSquared));
+    axial += (radius1-h*cosine)*weight;
+    vertical += z*cosine*weight;
+  }
+  const norm = Math.hypot(axial,vertical);
+  return [axial/norm,vertical/norm];
+}
+
+function traceFieldLine(seed) {
+  const step = .001;
+  let z = 0, h = seed;
+  const half = [[z,h]];
+  for (let i=0; i<1800; i++) {
+    const [dz,dh] = fieldDirection(z,h);
+    const [mz,mh] = fieldDirection(z+step*dz/2,h+step*dh/2);
+    const nextZ = z+step*mz;
+    const nextH = h+step*mh;
+    if (nextZ <= 0) {
+      half.push([0,h+(nextH-h)*z/(z-nextZ)]);
+      break;
+    }
+    z = nextZ;
+    h = nextH;
+    half.push([z,h]);
+    if (z>.35 || h>.27) break;
+  }
+  return [...half.slice(1).reverse().map(([z,h])=>[-z,h]),...half];
+}
+
+const fieldLines = [.004,.009,.014,.020,.026,.031,.035].map(traceFieldLine);
+
+function drawField(ctx, project) {
+  for (const side of [-1,1]) {
+    for (const points of fieldLines) {
+      const screen = points.map(([z,h])=>project(side*h,0,z));
+      ctx.beginPath();
+      ctx.moveTo(...screen[0]);
+      for (const point of screen.slice(1)) ctx.lineTo(...point);
+      ctx.strokeStyle = fieldColor;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const mid = Math.floor(screen.length/2);
+      const index = mid + Math.min(Math.floor(mid/3),35);
+      const tip = screen[index];
+      const previous = screen[index-1];
+      const angle = Math.atan2(tip[1]-previous[1],tip[0]-previous[0]);
+      for (const sign of [-1,1]) {
+        line(ctx,tip,[tip[0]-5*Math.cos(angle+sign*.55),tip[1]-5*Math.sin(angle+sign*.55)],fieldColor);
+      }
+    }
+  }
+}
 
 function drawCoils(z, x, r, theta) {
   const {ctx, width, height} = surface('coils');
@@ -32,6 +90,7 @@ function drawCoils(z, x, r, theta) {
   const fixed = project(0,0,0);
   const foot = project(0,0,z);
   const moving = project(x,0,z);
+  drawField(ctx,project);
   ctx.setLineDash([5,4]);
   line(ctx,[14,fixed[1]],[width-14,fixed[1]],colors.grid,1.5);
   line(ctx,foot,moving,colors.orange);
