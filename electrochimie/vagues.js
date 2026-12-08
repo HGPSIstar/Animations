@@ -34,13 +34,13 @@ pages.vagues = {
     const parts = $('components').checked;
     read('E', format(E, 3) + ' V / ESH');
     read('pH', format(pH, 1));
-    $('nernst').textContent = 'Au pH choisi : E = ' + format(nernst, 3) + ' V / ESH';
+    $('nernst').innerHTML = 'Au pH choisi, E<sub>N</sub> = ' + format(nernst, 3) + ' V / ESH';
     const curves = [[sumWaves, C.ink]];
     if (parts) curves.unshift([iodateWave, C.green, '7 5'], [iodineWave, C.red, '7 5']);
     legend([...(parts ? [[C.green, 'IO₃⁻ / I₂', true], [C.red, 'I₂ / I⁻', true]] : []), [C.ink, 'Courant total']]);
     plot(curves, {
       xmin:-.10, xmax:1.50, ymin:-8, ymax:1,
-      vlines:[[E, gray, ''], [nernst, C.green, 'E de Nernst']],
+      vlines:[[E, gray, ''], [nernst, C.green, 'E_N']],
       marks:[[E, sumWaves(E), C.ink, ''], [nernst, 0, C.green, ''], ...(parts ? [
         [E, iodateWave(E), C.green, ''], [E, iodineWave(E), C.red, '']
       ] : [])],
