@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rendement faradique – électrolyse du zinc</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="faraday"><main>
+<nav class="course-nav"><a href="index.html">Animations du cours</a><a href="https://hgpsistar.github.io/Animations/">Animations de tous les cours</a><a href="electrolyse.html">Pilotage de l’électrolyse</a></nav>
+<h1>Rendement faradique</h1>
+<p class="subtitle">Électrolyse du zinc · Pages 26–27 du cours</p>
+<div class="layout"><section class="card controls" aria-labelledby="controls-title">
+<h2 id="controls-title">Tension de l’électrolyseur</h2><div id="controls"></div>
+</section>
+<div class="workspace">
+<section class="card"><h2>Courbes intensité–potentiel</h2>
+<div id="legend" class="legend"></div>
+<svg id="plot" viewBox="0 0 820 440" role="img" aria-label="Courbes de l’électrolyse avec points anodique et cathodique"></svg>
+</section>
+<section class="card"><h2>Rendement et débit de zinc selon la tension</h2>
+<div class="legend"><span><i class="swatch" style="--c:#198754"></i>Rendement · échelle de gauche</span>
+<span><i class="swatch dash" style="--c:#286db3"></i>Débit de zinc · échelle de droite</span></div>
+<svg id="performance-plot" viewBox="0 0 820 440" role="img" aria-label="Rendement et débit de zinc en fonction de la tension imposée, avec deux échelles verticales"></svg>
+</section>
+<section class="card"><h2>Valeurs à la tension sélectionnée</h2>
+<div id="stats" class="stats"></div><div id="performance-values" class="stats"></div><p id="status" class="pill"></p>
+<details><summary>Hypothèses du modèle</summary><p>Les courbes sont schématiques. Le rendement faradique est la fraction du courant consacrée au dépôt. Il est indéfini en dessous du seuil, quand le courant est nul. Le débit de zinc est calculé par la loi de Faraday à partir du courant de dépôt, avec deux électrons par ion Zn²⁺ réduit. La résistance de la cellule est fixée à 15 Ω.</p></details>
+</section></div></div></main>
+<script src="moteur.js"></script><script src="animations.js"></script><script src="electrolyse.js"></script><script src="faraday.js"></script>
+<script>activate();</script></body></html>
