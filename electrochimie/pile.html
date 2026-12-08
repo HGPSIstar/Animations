@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Décharge de la pile de concentration</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="pile"><main>
+<nav class="course-nav"><a href="index.html">Animations du cours</a><a href="https://hgpsistar.github.io/Animations/">Animations de tous les cours</a></nav>
+<h1>Décharge de la pile de concentration</h1><p class="subtitle">Section V.3.b · Deux électrodes Fe(s) dans des solutions d’ions Fe²⁺</p>
+<div class="layout">
+<section class="card controls" aria-labelledby="controls-title">
+<h2 id="controls-title">Réglages</h2><div id="controls"></div>
+</section>
+<section class="card" aria-labelledby="graph-title">
+<h2 id="graph-title">Courbes intensité–potentiel</h2>
+<div id="legend" class="legend"></div>
+<svg id="plot" viewBox="0 0 820 440" role="img" aria-label="Courbes intensité–potentiel et points de fonctionnement"></svg>
+<div id="stats" class="stats"></div><p id="status" class="pill"></p>
+<details><summary>Hypothèses et données du modèle</summary><p>Les concentrations initiales reprennent le cours annoté, 1 et 100 mmol/L, avec deux volumes identiques de 10 mL. À courant nul sur une électrode, le potentiel est celui de Nernst. Les deux électrodes vérifient i₁ = +I et i₂ = −I. La tension aux bornes vaut E₂ sous charge − E₁ sous charge = RI. Elle est nulle en court-circuit et tend vers la tension à vide quand R augmente. La résistance interne ohmique est négligée, et la polarisation des électrodes est incluse.</p><p>La loi de polarisation est symétrique avec un courant d’échange illustratif de 1 mA par électrode. L’animation accélère la décharge calculée par la loi de Faraday. Les réactions parasites et les variations d’activité sont négligées.</p></details>
+</section></div>
+<section class="card history-card" aria-labelledby="history-title">
+<h2 id="history-title">Évolution pendant la décharge</h2>
+<p class="muted">Lance « Décharger » pour tracer les mesures. Le temps simulé est accéléré. Déplacer manuellement l’avancement démarre un nouveau tracé.</p>
+<div class="history-grid">
+<div><h3>Courant dans le circuit</h3><svg id="history-current" viewBox="0 0 820 440" role="img" aria-label="Courant au cours du temps"></svg></div>
+<div><h3>Tension de la pile</h3><div class="legend"><span><i class="swatch" style="--c:#983f9f"></i>Aux bornes</span><span><i class="swatch dash" style="--c:#687e91"></i>À vide</span></div><svg id="history-voltage" viewBox="0 0 820 440" role="img" aria-label="Tensions de la pile au cours du temps"></svg></div>
+</div></section>
+</main>
+<script src="moteur.js"></script><script src="animations.js"></script><script src="pile.js"></script>
+<script>activate();</script></body></html>
+
