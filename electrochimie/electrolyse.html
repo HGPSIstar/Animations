@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pilotage de l’électrolyse</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="electrolyse"><main>
+<nav class="course-nav"><a href="index.html">Animations du cours</a><a href="https://hgpsistar.github.io/Animations/">Animations de tous les cours</a><a href="faraday.html">Suite · Rendement faradique</a></nav>
+<h1>Pilotage de l’électrolyse</h1><p class="subtitle">Page 25, panneau de gauche · Réactions modèles du schéma général</p>
+<div class="layout">
+<section class="card controls" aria-labelledby="controls-title">
+<h2 id="controls-title">Réglages</h2><div id="controls"></div>
+</section>
+<section class="card" aria-labelledby="graph-title">
+<h2 id="graph-title">Courbes intensité–potentiel</h2>
+<div id="legend" class="legend"></div>
+<svg id="plot" viewBox="0 0 820 440" role="img" aria-label="Courbes intensité–potentiel et points de fonctionnement"></svg>
+<div id="stats" class="stats"></div><p id="status" class="pill"></p>
+<details><summary>Hypothèses et données du modèle</summary><p>Les points vérifient U<sub>AC</sub> = E<sub>A</sub> − E<sub>C</sub> + RI, avec des courants signés +I à l’anode et −I à la cathode. Le palier de diffusion est fixé à 8 mA. Au-delà du palier, la réduction de l’eau ajoute une contribution au courant cathodique.</p><p>Les courbes sont calculées avec des lois illustratives choisies pour reproduire l’allure du schéma du cours. Le modèle associe une branche anodique exponentielle, une branche cathodique plafonnée par diffusion et une contribution du solvant au-delà de son seuil. Le courant de la branche utile est proportionnel à la vitesse de cette réaction par la loi de Faraday.</p></details>
+</section></div></main>
+<script src="moteur.js"></script><script src="animations.js"></script><script src="electrolyse.js"></script>
+<script>activate();</script></body></html>
+
