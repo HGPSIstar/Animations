@@ -48,3 +48,7 @@ body[data-page="faraday"] #controls .actions{margin-bottom:0}
 @media(max-width:750px){
   body[data-page="faraday"] .layout{grid-template-columns:1fr}
 }
+
+.course-nav{gap:10px;margin:0 0 18px}
+.course-nav a{display:inline-block;background:#fff;border:1px solid #b9cdd4;border-radius:8px;padding:10px 16px;color:#08798b;text-decoration:none;font:600 14px system-ui,sans-serif;min-height:0}
+.course-nav a:hover{background:#eaf5f5}
