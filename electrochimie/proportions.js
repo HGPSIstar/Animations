@@ -22,7 +22,7 @@ pages.proportions = {
       [() => z.limC * mA, gray, '6 5'],
       [total, C.blue]
     ], {
-      xmin: -1.2, xmax: 2, ymin: -13, ymax: 13,
+      xmin: -1.2, xmax: 2, ymin: -10, ymax: 10,
       vlines: [[E, C.red, '']],
       reactions: [
         {curve:redox, direction:-1, color:C.blue, left:'Red', right:'Ox'},
