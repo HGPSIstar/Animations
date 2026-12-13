@@ -1,8 +1,8 @@
 
 pages.proportions = {
   controls: '<p class="muted">Ox = Fe(CN)₆³⁻<br>Red = Fe(CN)₆⁴⁻</p>' +
-    range('cOx', 'Concentration [Ox]', 2.5, 40, .5, 10) +
-    range('cRed', 'Concentration [Red]', 2.5, 40, .5, 20) +
+    range('cOx', 'Concentration [Ox]', 2.5, 100, .5, 10) +
+    range('cRed', 'Concentration [Red]', 2.5, 100, .5, 20) +
     range('E', 'Potentiel de l’électrode de travail', -1.2, 2, .005, .55),
   render() {
     const E = value('E');
@@ -22,7 +22,7 @@ pages.proportions = {
       [() => z.limC * mA, gray, '6 5'],
       [total, C.blue]
     ], {
-      xmin: -1.2, xmax: 2, ymin: -6, ymax: 6,
+      xmin: -1.2, xmax: 2, ymin: -13, ymax: 13,
       vlines: [[E, C.red, '']],
       reactions: [
         {curve:redox, direction:-1, color:C.blue, left:'Red', right:'Ox'},
