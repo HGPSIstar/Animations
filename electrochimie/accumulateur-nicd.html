@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accumulateur nickel-cadmium · Electrochimie PSI*</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;background:#edf2f6;color:#20364a;--blue:#176ba4;--orange:#bb6022;--green:#107d69;--purple:#8544a1}
+*{box-sizing:border-box}body{margin:0}main{max-width:1450px;margin:auto;padding:20px 24px 32px}.eyebrow{font-size:12px;letter-spacing:1.5px;color:#577085}.sc{font-variant:small-caps}h1{font-size:clamp(24px,3vw,34px);margin:6px 0 4px;line-height:1.15}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:0 0 7px}.sub{color:#536b7d;margin:0 0 18px;font-size:14px}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.card{background:#fff;border:1px solid #d6e2eb;border-radius:12px;padding:16px;box-shadow:0 3px 12px #1c364008}.controls{position:sticky;top:10px}.workspace{display:grid;gap:14px;min-width:0}.seg{display:flex;gap:5px;margin:5px 0 14px;flex-wrap:wrap}button{font:600 13px system-ui;cursor:pointer;color:#28526e;background:#f0f5f8;border:1px solid #cddce5;border-radius:7px;padding:9px 10px;min-height:39px}button:hover{background:#e4f0f7}button[aria-pressed=true]{color:white;background:#295b7b;border-color:#295b7b}button:focus-visible,input:focus-visible{outline:3px solid #82c5f3;outline-offset:2px}label{font-weight:600;font-size:13px;display:block;margin:18px 0 5px}input[type=range]{width:100%;accent-color:var(--blue);min-height:26px;margin:0}input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;vertical-align:middle}.rangevalue{display:block;color:#176ba4;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.ends{display:flex;justify-content:space-between;font-size:11px;color:#647b8d}.note{font-size:12px;color:#567083;line-height:1.5}.divider{height:1px;background:#dce7ef;margin:18px 0}.callout{border-left:3px solid #5b91b6;background:#edf4fa;padding:10px 12px;border-radius:5px;font-size:13px;line-height:1.5;margin:10px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.stat{background:#f3f6f9;border-radius:8px;padding:9px 10px;min-width:0;font-size:11px;color:#526b7e}.stat strong{display:block;font-size:clamp(16px,2vw,24px);color:#203b52;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat .small{font-size:11px;display:block;margin-top:3px;line-height:1.3}.stat.primary{background:#e9f4f0;border:1px solid #c9e6db}.stat.primary strong{color:var(--green)}.legend{display:flex;gap:10px 19px;flex-wrap:wrap;font-size:13px;align-items:center;margin-bottom:3px}.leg{display:flex;align-items:center;gap:6px}.sample{width:24px;border-top:3px solid;display:inline-block}.sample.cd{border-color:var(--orange)}.sample.ni{border-color:var(--blue)}.sample.dash{border-color:#879cac;border-top-style:dashed}.plotwrap{overflow-x:auto;overscroll-behavior-x:contain}.plot{display:block;width:100%;height:auto}.plot text{font-family:system-ui,Arial,sans-serif;fill:#284155;font-size:15px}.plot .small{font-size:13px;fill:#648092}.plot .axis{stroke:#577083;stroke-width:1.5}.plot .grid{stroke:#dbe5ed;stroke-width:1}.plot .halo{paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}.plot .curve{fill:none;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}.plot .active{stroke-width:4.7}.plot .guide{fill:none;stroke-width:1.3;stroke-dasharray:5 5}.plot .dim{stroke-width:2.6;fill:none}.under{font-size:13px;line-height:1.6;border-top:1px solid #e3ebf1;padding-top:10px;margin-top:4px}.twocol{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}.eq{font-family:Georgia,'Times New Roman',serif;color:#253d50;font-size:17px;line-height:1.6}.reactions{display:grid;gap:9px}.react{border-left:4px solid;padding:8px 10px;border-radius:5px;background:#f6f8fa}.react.cd{border-color:var(--orange)}.react.ni{border-color:var(--blue)}.react span{font-size:12px;color:#526b7e;display:block}.react .eq{font-size:16px;overflow-wrap:anywhere}.formula{font-size:13px;line-height:1.55}.modeword{color:#107d69;font-weight:700}.model{margin-top:13px;font-size:12px;color:#546d80;line-height:1.6}.model summary{cursor:pointer;font-weight:650;color:#385c76}.model p{margin:6px 0}.circ{display:block;width:100%;max-width:430px;margin:auto;height:auto}.circ text{font-family:system-ui;font-size:15px;fill:#284155}.circ .wire{stroke:#425c72;stroke-width:2.2;fill:none;stroke-linejoin:round}.circ .flow{stroke:#13836b;stroke-width:2.5;stroke-dasharray:6 8;fill:none;animation:flow 1.15s linear infinite}.circ .flow.reverse{animation-direction:reverse}.circ .flow.off{display:none}@keyframes flow{to{stroke-dashoffset:-28}}.hidden{display:none!important}.mobilehint{display:none}.foot{font-size:11px;color:#668093;margin:12px 0 0}.math{font-family:Georgia,'Times New Roman',serif;font-style:italic} @media(max-width:1100px){.layout{grid-template-columns:240px minmax(0,1fr)}.twocol{grid-template-columns:1fr}}@media(max-width:760px){main{padding:10px}.layout{grid-template-columns:1fr}.controls{position:static}.card{padding:12px}.stats{grid-template-columns:1fr 1fr}.plot{min-width:660px}.mobilehint{display:block;font-size:11px;color:#577085;margin:3px 0}.legend{font-size:12px}.rangevalue{font-size:20px}h2{font-size:16px}}@media(prefers-reduced-motion:reduce){.circ .flow{animation:none}}
+.course-nav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.course-nav a{background:#fff;border:1px solid #cddce5;border-radius:7px;padding:9px 13px;color:#28526e;text-decoration:none;font:600 13px system-ui,sans-serif}.course-nav a:hover{background:#e4f0f7}.course-nav a:focus-visible{outline:3px solid #82c5f3;outline-offset:2px}</style></head>
+<body><main><nav class="course-nav" aria-label="Navigation du cours"><a href="index.html">← Animations du cours</a><a href="../">← Tous les cours</a></nav><div class="eyebrow">Lycée <span class="sc">Hoche</span> · PSI* · H. <span class="sc">George</span></div><h1>Accumulateur nickel-cadmium</h1><p class="sub">Courbes intensité-potentiel · Décharge spontanée et recharge forcée</p>
+<div class="layout"><aside class="card controls"><h2>Conditions de fonctionnement</h2><div class="seg" role="group" aria-label="Mode de fonctionnement"><button id="dis" aria-pressed="true">Décharge</button><button id="chg" aria-pressed="false">Charge</button><button id="oc" aria-pressed="false">A vide</button></div>
+<div id="loadcontrol"><label for="load">Résistance de décharge <i>R</i></label><output class="rangevalue" id="loadval"></output><input id="load" type="range" min="0.45" max="8" step="0.05" value="1.15"><div class="ends"><span>0,45 Ω</span><span>8 Ω</span></div></div>
+<div id="chargecontrol" class="hidden"><label for="gen">Tension imposée <i>U</i><sub>AC</sub></label><output class="rangevalue" id="genval"></output><input id="gen" type="range" min="1.30" max="1.67" step="0.005" value="1.53"><div class="ends"><span>1,30 V</span><span>1,67 V</span></div></div>
+<div id="opencontrol" class="hidden callout">Circuit ouvert : <i>I</i> = 0. Aucune réaction nette aux électrodes.</div>
+<p class="note" id="controlnote"></p>
+<div class="divider"></div><label for="internal">Résistance ohmique interne <i>r</i></label><output class="rangevalue" id="rval"></output><input id="internal" type="range" min="0" max="0.12" step="0.01" value="0"><div class="ends"><span>0 Ω</span><span>0,12 Ω</span></div>
+<label><input id="compare" type="checkbox" checked> Comparer numériquement à la même intensité</label><div class="seg"><button id="sweep">▶ Balayer</button><button id="reset">Réinitialiser</button></div>
+<p class="note">Les deux couples sont supposés présents, en milieu alcalin, à état de charge fixé.</p>
+<svg class="circ" viewBox="0 0 300 151" role="img" aria-label="Schéma du circuit nickel cadmium"><path class="wire" d="M56 96 V27 H101 M199 27 H244 V96"/><path id="flow" class="flow" d="M56 90 V27 H244 V90"/><g id="resistor"><rect x="101" y="13" width="98" height="28" fill="white" stroke="#425c72" stroke-width="2"/><text x="150" y="32" text-anchor="middle" font-style="italic">R</text></g><g id="generator" class="hidden"><rect x="101" y="8" width="98" height="38" rx="6" fill="white" stroke="#425c72" stroke-width="2"/><text x="150" y="33" text-anchor="middle">− U<tspan baseline-shift="sub" font-size="11">AC</tspan> +</text></g><g id="switch" class="hidden"><circle cx="101" cy="27" r="3" fill="#425c72"/><circle cx="199" cy="27" r="3" fill="#425c72"/><path class="wire" d="M101 27 L189 7"/></g><rect x="34" y="72" width="232" height="66" rx="9" fill="#eaf4f5" stroke="#a9c5d0"/><rect x="49" y="76" width="14" height="51" rx="2" fill="#bb6022"/><rect x="237" y="76" width="14" height="51" rx="2" fill="#176ba4"/><text x="56" y="65" text-anchor="middle" font-weight="700">−</text><text x="244" y="65" text-anchor="middle" font-weight="700">+</text><text x="150" y="104" text-anchor="middle">KOH(aq)</text><text x="75" y="132" font-size="11">Cd</text><text x="226" y="132" text-anchor="end" font-size="11">Ni</text><text id="electron" x="150" y="60" text-anchor="middle" style="font-size:12px;fill:#107d69;font-weight:650"></text></svg>
+</aside><section class="workspace"><article class="card"><h2>Lecture graphique des potentiels d’électrode</h2><div class="stats"><div class="stat"><span>Intensité |I|</span><strong id="metricI"></strong><span class="small" id="metricmode"></span></div><div class="stat"><span id="labelCd" style="color:var(--orange)">E<sub>A</sub> (Cd)</span><strong id="metricCd"></strong><span class="small" id="roleCd"></span></div><div class="stat"><span id="labelNi" style="color:var(--blue)">E<sub>C</sub> (Ni)</span><strong id="metricNi"></strong><span class="small" id="roleNi"></span></div><div class="stat primary"><span id="metricUtitle">Tension aux bornes</span><strong id="metricU"></strong><span class="small" id="metricqual"></span></div></div>
+<div class="legend"><span class="leg"><i class="sample cd"></i>Cd(OH)₂ / Cd</span><span class="leg"><i class="sample ni"></i>NiOOH / Ni(OH)₂</span><span class="leg"><i class="sample dash"></i>Potentiels à l’équilibre</span></div>
+<p class="mobilehint">Faire glisser le graphique horizontalement pour lire tous les potentiels.</p><div class="plotwrap"><svg id="polar" class="plot" viewBox="0 0 960 435" role="img" aria-label="Courbes intensité-potentiel et lecture de la différence de potentiel"></svg></div>
+<div class="under" id="reading"></div></article>
+<div class="twocol"><article class="card"><h2>Détermination du point de fonctionnement</h2><div class="legend"><span class="leg"><i class="sample" style="border-color:#107d69"></i>Caractéristique de l’accumulateur</span><span class="leg"><i class="sample" style="border-color:#8544a1"></i><span id="lineLegend">Droite de charge U = RI</span></span></div><div class="plotwrap"><svg id="operating" class="plot" style="min-width:0" viewBox="0 0 570 313" role="img" aria-label="Intersection de la caractéristique de la batterie et celle du circuit extérieur"></svg></div><div class="formula" id="optext"></div></article>
+<article class="card"><h2>Réactions aux électrodes</h2><div class="reactions"><div class="react cd"><span id="cdlabel"></span><div class="eq" id="cdreaction"></div></div><div class="react ni"><span id="nilabel"></span><div class="eq" id="nireaction"></div></div></div><h3 style="margin-top:14px">Equation-bilan</h3><div class="eq" id="reaction"></div><div class="callout" id="balance"></div></article></div>
+<details class="card model"><summary>Hypothèses et paramètres du modèle</summary><p>Potentiels de référence illustratifs par rapport à l’ESH : E<sub>Cd,eq</sub> = −0,81 V et E<sub>Ni,eq</sub> = +0,49 V, d’où E<sub>eq</sub> = 1,30 V. Valeurs usuelles de référence en milieu alcalin ; les potentiels réels dépendent des activités et des phases présentes.</p><p>Pour chaque électrode, on adopte une courbe de polarisation de type Butler-Volmer symétrique, écrite sous forme inverse : E = E<sub>eq</sub> + a asinh(i/i<sub>0</sub>). Paramètres choisis pour rendre les surtensions visibles : a<sub>Cd</sub> = 0,075 V, i<sub>0,Cd</sub> = 0,42 A ; a<sub>Ni</sub> = 0,065 V, i<sub>0,Ni</sub> = 0,28 A. Ce sont des paramètres pédagogiques, non ajustés à des mesures. La chute ohmique r|I| est traitée séparément. Pas de réaction parasite, de limitation de transport ni d'évolution de l'état de charge. Ce modèle ne constitue pas un protocole de charge réel.</p><p>Référence des valeurs de potentiel : <a href="https://www.ncpre.iitb.ac.in/ncpre/uploads/Battery_Testing%20_and_characterisation.pdf#page=31">IIT Bombay, Battery Testing and Characterisation, Ni-Cd electrochemistry</a>.</p></details>
+</section></div><p class="foot">Animation autonome · Modèle pédagogique</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const E0c=-.81,E0n=.49,U0=1.30, cd='#bb6022',ni='#176ba4',green='#107d69',purple='#8544a1',gray='#7b91a1';
+const fmt=(n,d=2)=>{if(Math.abs(n)<.5*10**(-d))n=0;return n.toFixed(d).replace('.',',').replace('-','−')};
+const signed=n=>(n>0?'+':'')+fmt(n);
+const ec=i=>E0c+.075*Math.asinh(i/.42);
+const en=i=>E0n+.065*Math.asinh(i/.28);
+let mode='dis',timer=null,phase=0;
+function bracket(fn){let a=0,b=10;for(let j=0;j<70;j++){let m=(a+b)/2;if(fn(m)>0)b=m;else a=m}return(a+b)/2}
+function values(){
+ const R=+$('load').value,g=+$('gen').value,r=+$('internal').value;
+ const ud=i=>en(-i)-ec(i)-r*i, uc=i=>en(i)-ec(-i)+r*i;
+ let I=mode==='dis'?bracket(i=>R*i-ud(i)):mode==='chg'?bracket(i=>uc(i)-g):0;
+ if(I<1e-10)I=0;
+ const de={c:ec(I),n:en(-I),u:ud(I)},ch={c:ec(-I),n:en(I),u:uc(I)};
+ const a=mode==='chg'?ch:de;
+ return{R,g,r,I,de,ch,a,ud,uc};
+}
+function path(fn,x,y,lo=-2.6,hi=2.6){let s='';for(let j=0;j<=140;j++){let i=lo+(hi-lo)*j/140;s+=(j?'L':'M')+x(fn(i)).toFixed(2)+' '+y(i).toFixed(2)+' '}return s}
+const text=(x,y,t,attrs='')=>'<text x="'+x+'" y="'+y+'" '+attrs+'>'+t+'</text>';
+const sub=(base,idx)=>base+'<tspan baseline-shift="sub" font-size="70%">'+idx+'</tspan>';
+const line=(x1,y1,x2,y2,attrs='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" '+attrs+'/>';
+const circle=(x,y,r,attrs='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attrs+'/>';
+function polar(v){
+ const {I,a,r}=v;
+ const x=E=>86+(E+1.15)/2*836, y=i=>194-i*58.5;
+ const ymin=y(2.6),ymax=y(-2.6); let s='<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6Z" fill="'+green+'"/></marker><marker id="arr2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6Z" fill="'+purple+'"/></marker></defs>';
+ for(let k=-10;k<=8;k+=2){const e=k/10;s+=line(x(e),ymin,x(e),ymax,'class="grid"');s+=text(x(e),ymax+19,fmt(e,1),'class="small" text-anchor="middle"')}
+ for(let j=-2;j<=2;j++){s+=line(86,y(j),922,y(j),'class="'+(j===0?'axis':'grid')+'"');s+=text(75,y(j)+4,fmt(j,0),'class="small" text-anchor="end"')}
+ s+=line(86,ymin,86,ymax,'class="axis"')+text(86,28,'i (A)','font-weight="700"')+text(922,28,'E (V / ESH)','text-anchor="end" font-weight="650"')+text(480,60,'Oxydation : i &gt; 0','class="small" text-anchor="middle"')+text(480,333,'Réduction : i &lt; 0','class="small" text-anchor="middle"');
+ for(const [e,color,lab] of [[E0c,cd,sub('E','Cd,eq')],[E0n,ni,sub('E','Ni,eq')]]){s+=line(x(e),ymin,x(e),ymax,'stroke="'+gray+'" stroke-dasharray="4 5"');s+=circle(x(e),y(0),4.5,'fill="white" stroke="'+color+'" stroke-width="2"');s+=text(x(e),ymin-8,lab+' = '+signed(e)+' V','class="small halo" text-anchor="middle"')}
+ for(const [fn,color,sign] of [[ec,cd,mode==='chg'?-1:1],[en,ni,mode==='chg'?1:-1]]){
+  s+='<path d="'+path(fn,x,y)+'" class="curve" fill="none" stroke="'+color+'" opacity=".65"/>';
+  if(mode!=='oc')s+='<path d="'+path(fn,x,y,sign>0?0:-2.6,sign>0?2.6:0)+'" class="curve active" fill="none" stroke="'+color+'"/>';
+ }
+ if(I>0){
+  s+=line(86,y(I),922,y(I),'class="guide" stroke="'+gray+'" opacity=".6"')+line(86,y(-I),922,y(-I),'class="guide" stroke="'+gray+'" opacity=".6"');
+  s+=text(40,y(I)+4,'+I','text-anchor="end" font-weight="700" class="halo"')+text(40,y(-I)+4,'−I','text-anchor="end" font-weight="700" class="halo"');
+ }
+ function points(p,charge,active){
+  for(const [ep,ip,color,side,lab] of [[p.c,charge?-I:I,cd,-1,sub('E',charge?'C':'A')],[p.n,charge?I:-I,ni,1,sub('E',charge?'A':'C')]]){
+   const X=x(ep),Y=y(ip);
+   s+=line(X,Y,X,y(0),'class="guide" stroke="'+color+'" opacity="'+(active?'.9':'.4')+'"');
+   s+=circle(X,y(0),active?3.5:2.5,'fill="'+color+'" opacity="'+(active?'1':'.5')+'"');
+   s+=circle(X,Y,active?7:5,'fill="'+(active?color:'white')+'" stroke="'+color+'" stroke-width="2.4"');
+   if(active)s+=text(X+side*11,Y+(ip>0?18:-12),lab+' = '+signed(ep)+' V','text-anchor="'+(side<0?'end':'start')+'" font-weight="700" class="halo"');
+  }
+ }
+ if(I>0)points(a,mode==='chg',true);
+ else{for(const [e,col] of [[a.c,cd],[a.n,ni]])s+=circle(x(e),y(0),7,'fill="'+col+'" stroke="white" stroke-width="2"')}
+ // A separate voltage ruler uses the same horizontal potential scale.
+ const dim=(p,Y,lab,color,marker,active,charge)=>{
+  const xa=x(p.c),xb=x(p.n),xm=(xa+xb)/2;
+  s+=line(xa,Y-12,xa,Y+8,'stroke="'+color+'" stroke-width="1.5"')+line(xb,Y-12,xb,Y+8,'stroke="'+color+'" stroke-width="1.5"');
+  s+=line(xa+3,Y,xb-3,Y,'class="dim" stroke="'+color+'" marker-start="url(#'+marker+')" marker-end="url(#'+marker+')"');
+  s+=text(xm,Y-9,lab+' : '+fmt(p.n-p.c,3)+' V','text-anchor="middle" font-size="15" font-weight="'+(active?'750':'600')+'" style="fill:'+color+'" class="halo"');
+  s+=text(xa,Y+17,sub('E',I===0?'Cd,eq':charge?'C':'A')+' = '+signed(p.c),'class="small" text-anchor="middle"')+text(xb,Y+17,sub('E',I===0?'Ni,eq':charge?'A':'C')+' = '+signed(p.n),'class="small" text-anchor="middle"');
+ };
+ const dlab='U'+(r*I>0?' + rI':'')+' = '+sub('E','C')+' − '+sub('E','A'), clab=sub('U','AC')+(r*I>0?' − rI':'')+' = '+sub('E','A')+' − '+sub('E','C');
+ const eqLab=(mode==='chg'?sub('U','AC'):'U')+' = '+sub('E','Ni,eq')+' − '+sub('E','Cd,eq');
+ dim(a,405,I===0?eqLab:mode==='chg'?clab:dlab,mode==='chg'?purple:green,mode==='chg'?'arr2':'arr',true,mode==='chg');
+ $('polar').innerHTML=s;
+}
+function operating(v){
+ const {R,g,I,a,ud,uc}=v;
+ const xmax=2.6, ymax=1.85,x=i=>55+i/xmax*480,y=u=>270-u/ymax*235;
+ let s='<defs><clipPath id="opclip"><rect x="55" y="35" width="480" height="235"/></clipPath></defs>';
+ for(let j=0;j<=5;j++){let i=.5*j;s+=line(x(i),35,x(i),270,'class="grid"')+text(x(i),288,fmt(i,1),'text-anchor="middle" class="small"')}
+ for(let j=0;j<=9;j++){let u=.2*j;s+=line(55,y(u),535,y(u),'class="grid"')+text(47,y(u)+4,fmt(u,1),'text-anchor="end" class="small"')}
+ s+=line(55,35,55,270,'class="axis"')+line(55,270,535,270,'class="axis"')+text(55,24,(mode==='chg'?sub('U','AC'):'U')+' (V)','font-weight="700"')+text(535,310,'|I| (A)','text-anchor="end" font-weight="700"');
+ function fpath(fn){let p='';for(let k=0;k<=200;k++){let i=xmax*k/200;p+=(k?'L':'M')+x(i).toFixed(1)+' '+y(fn(i)).toFixed(1)+' '}return p}
+ s+='<g clip-path="url(#opclip)">';
+ s+='<path d="'+fpath(mode==='chg'?uc:ud)+'" class="curve" fill="none" stroke="'+green+'"/>';
+ if(mode==='oc')s+=line(55,35,55,270,'stroke="'+purple+'" stroke-width="3"');else s+='<path d="'+fpath(i=>mode==='chg'?g:R*i)+'" class="curve" fill="none" stroke="'+purple+'"/>';
+ s+='</g>';s+=line(x(I),y(a.u),x(I),270,'class="guide" stroke="'+gray+'"')+line(55,y(a.u),x(I),y(a.u),'class="guide" stroke="'+gray+'"')+circle(x(I),y(a.u),6,'fill="'+green+'" stroke="white" stroke-width="2"');
+ s+=text(Math.min(525,Math.max(70,x(I)+8)),y(a.u)-11,fmt(I)+' A ; '+fmt(a.u,3)+' V','font-weight="700" class="halo" text-anchor="'+(I>1.55?'end':'start')+'"');
+ $('operating').innerHTML=s;
+}
+function update(){
+ const v=values(),{R,g,r,I,de,ch,a}=v,charge=mode==='chg',open=mode==='oc',eqdiff=a.n-a.c;
+ $('loadval').textContent=fmt(R)+' Ω';$('genval').textContent=fmt(g,3)+' V';$('rval').textContent=fmt(r)+' Ω';
+ for(const id of ['dis','chg','oc'])$(id).setAttribute('aria-pressed',String(id===mode));
+ $('loadcontrol').classList.toggle('hidden',mode!=='dis');$('chargecontrol').classList.toggle('hidden',!charge);$('opencontrol').classList.toggle('hidden',!open);
+ $('controlnote').textContent=open?'La tension à vide est uniquement thermodynamique.':charge?'Le générateur impose sa tension ; le courant de charge en résulte.':'La résistance fixe la droite de charge ; le courant et la tension en résultent.';
+ $('metricI').textContent=fmt(I,3)+' A';$('metricmode').textContent=open?'Circuit ouvert':charge?'Courant entrant au +':'Courant sortant du +';
+ $('labelCd').innerHTML='E<sub>'+(I===0?'Cd,eq':charge?'C':'A')+'</sub> (Cd)';
+ $('labelNi').innerHTML='E<sub>'+(I===0?'Ni,eq':charge?'A':'C')+'</sub> (Ni)';
+ $('metricCd').textContent=signed(a.c)+' V';$('metricNi').textContent=signed(a.n)+' V';
+ $('roleCd').textContent=I===0?'Equilibre':charge?'Cathode · réduction':'Anode · oxydation';$('roleNi').textContent=I===0?'Equilibre':charge?'Anode · oxydation':'Cathode · réduction';
+ $('metricU').textContent=fmt(a.u,3)+' V';$('metricUtitle').innerHTML=open?'Tension à vide U':charge?'Tension imposée U<sub>AC</sub>':'Tension délivrée U';$('metricqual').innerHTML=I===0?'E<sub>eq</sub> = 1,30 V':charge?'U<sub>AC</sub> &gt; E<sub>eq</sub>':'U &lt; E<sub>eq</sub>';
+ const udiff=charge?'E<sub>A</sub> − E<sub>C</sub>':'E<sub>C</sub> − E<sub>A</sub>';
+ const un=charge?'U<sub>AC</sub>':'U';
+ $('reading').innerHTML=I===0?'A l’équilibre : <b>'+un+' = E<sub>Ni,eq</sub> − E<sub>Cd,eq</sub> = 1,30 V</b>. Pas d’anode ni de cathode en fonctionnement.': '1. Lire E<sub>A</sub> à i = +I (oxydation) et E<sub>C</sub> à i = −I (réduction). &nbsp; 2. Lire l’écart horizontal '+udiff+' = <b>'+fmt(eqdiff,3)+' V</b>. &nbsp; 3. '+(charge?'Ajouter':'Retrancher')+' la chute ohmique : <b>'+un+' = '+udiff+(charge?' + rI':' − rI')+' = '+fmt(eqdiff,3)+(charge?' + ':' − ')+fmt(r*I,3)+' = '+fmt(a.u,3)+' V</b>.'+(I>0&&$('compare').checked?'<br><span style="color:#536b7d">A même |I| : U = '+fmt(de.u,3)+' V &lt; E<sub>eq</sub> = 1,30 V &lt; U<sub>AC</sub> = '+fmt(ch.u,3)+' V. Les indices A et C s’inversent entre les deux régimes. Les tensions incluent la chute ohmique.</span>':'');
+ $('lineLegend').innerHTML=open?'Circuit ouvert : I = 0':charge?'Générateur · U<sub>AC</sub> imposée':'Droite de charge U = RI';
+ $('optext').innerHTML=open?'Aucun courant : le point de fonctionnement est (0 ; 1,30 V).':charge?'Intersection de la caractéristique en recharge <b>U<sub>AC</sub>(I)</b> et de la droite horizontale correspondant à la tension imposée <b>U<sub>AC</sub> = '+fmt(g,3)+' V</b>.':'Intersection de <b>U(I)</b> et de <b>U = RI</b> pour R = '+fmt(R)+' Ω.';
+ $('cdlabel').textContent=I===0?'Pôle négatif · couple Cd(OH)₂ / Cd':charge?'Pôle négatif · cathode (réduction)':'Pôle négatif · anode (oxydation)';
+ $('nilabel').textContent=I===0?'Pôle positif · couple NiOOH / Ni(OH)₂':charge?'Pôle positif · anode (oxydation)':'Pôle positif · cathode (réduction)';
+ $('cdreaction').textContent=I===0?'Cd(OH)₂ + 2 e⁻ ⇄ Cd + 2 OH⁻':charge?'Cd(OH)₂ + 2 e⁻ → Cd + 2 OH⁻':'Cd + 2 OH⁻ → Cd(OH)₂ + 2 e⁻';
+ $('nireaction').textContent=I===0?'NiOOH + H₂O + e⁻ ⇄ Ni(OH)₂ + OH⁻':charge?'Ni(OH)₂ + OH⁻ → NiOOH + H₂O + e⁻':'NiOOH + H₂O + e⁻ → Ni(OH)₂ + OH⁻';
+ $('reaction').textContent=I===0?'Cd + 2 NiOOH + 2 H₂O ⇄ Cd(OH)₂ + 2 Ni(OH)₂':charge?'Cd(OH)₂ + 2 Ni(OH)₂ → Cd + 2 NiOOH + 2 H₂O':'Cd + 2 NiOOH + 2 H₂O → Cd(OH)₂ + 2 Ni(OH)₂';
+ $('balance').innerHTML=I===0?'Pas de transfert net d’énergie électrique.':charge?'<b>Récepteur :</b> l’énergie électrique est convertie en énergie chimique, avec des pertes.':'<b>Générateur :</b> l’énergie chimique est convertie en énergie électrique, avec des pertes.';
+ $('resistor').classList.toggle('hidden',mode!=='dis');$('generator').classList.toggle('hidden',!charge);$('switch').classList.toggle('hidden',!open);
+ $('flow').classList.toggle('off',I===0);$('flow').classList.toggle('reverse',charge);$('electron').textContent=I===0?'i = 0':charge?'← électrons':'électrons →';
+ polar(v);operating(v);
+}
+function stop(){if(timer){clearInterval(timer);timer=null}$('sweep').textContent='▶ Balayer'}
+for(const m of ['dis','chg','oc'])$(m).onclick=()=>{stop();mode=m;update()};
+for(const id of ['load','gen','internal','compare'])$(id).addEventListener('input',()=>{stop();update()});
+$('reset').onclick=()=>{stop();mode='dis';$('load').value=1.15;$('gen').value=1.53;$('internal').value=0;$('compare').checked=true;update()};
+$('sweep').onclick=()=>{if(timer){stop();return}if(mode==='oc')mode='dis';phase=0;$('sweep').textContent='❚❚ Pause';timer=setInterval(()=>{phase+=.022;let f=(1-Math.cos(phase))/2;if(mode==='dis')$('load').value=.45+7.55*f;else $('gen').value=1.30+.37*f;update()},35)};
+update();
+</script></body></html>
