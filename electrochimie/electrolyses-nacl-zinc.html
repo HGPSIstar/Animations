@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Electrolyses du chlorure de sodium et du zinc · PSI*</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;background:#edf2f6;color:#20364a;--blue:#176ba4;--green:#107d69;--red:#bd423f;--purple:#8544a1}
+*{box-sizing:border-box}body{margin:0}main{max-width:1450px;margin:auto;padding:20px 24px 32px}.eyebrow{font-size:12px;letter-spacing:1.5px;color:#577085}.sc{font-variant:small-caps}h1{font-size:clamp(23px,3vw,34px);margin:7px 0 3px;line-height:1.15}h2{font-size:18px;margin:0 0 11px}h3{font-size:14px;margin:0 0 6px}.sub{color:#536b7d;margin:0 0 15px;font-size:14px}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.card{background:white;border:1px solid #d6e2eb;border-radius:12px;padding:16px;box-shadow:0 3px 12px #1c364008}.controls{position:sticky;top:10px}.workspace{display:grid;gap:14px;min-width:0}.seg{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0 15px}button{font:600 13px system-ui;cursor:pointer;color:#28526e;background:#f0f5f8;border:1px solid #cddce5;border-radius:7px;padding:9px 12px;min-height:39px}button:hover{background:#e4f0f7}button[aria-pressed=true]{color:white;background:#295b7b;border-color:#295b7b}button:focus-visible,input:focus-visible{outline:3px solid #82c5f3;outline-offset:2px}label{font-weight:600;font-size:13px;display:block;margin:16px 0 5px}input[type=range]{width:100%;accent-color:var(--blue);min-height:26px;margin:0}.rangevalue{display:block;color:#176ba4;font-size:23px;font-weight:650;font-variant-numeric:tabular-nums}.ends{display:flex;justify-content:space-between;font-size:11px;color:#647b8d}.note{font-size:12px;color:#567083;line-height:1.5}.divider{height:1px;background:#dce7ef;margin:16px 0}.callout{border-left:3px solid #5b91b6;background:#edf4fa;padding:10px 12px;border-radius:5px;font-size:13px;line-height:1.5;margin:10px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.stat{background:#f3f6f9;border-radius:8px;padding:9px 10px;min-width:0;font-size:11px;color:#526b7e}.stat strong{display:block;font-size:clamp(16px,2vw,24px);color:#203b52;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat .small{font-size:11px;display:block;margin-top:3px;line-height:1.3}.stat.primary{background:#e9f4f0;border:1px solid #c9e6db}.stat.primary strong{color:var(--green)}.legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12px;align-items:center;margin-bottom:3px}.leg{display:flex;align-items:center;gap:6px}.sample{width:24px;border-top:3px solid;display:inline-block;flex:none}.plotwrap{overflow-x:auto;overscroll-behavior-x:contain}.plot{display:block;width:100%;height:auto}.plot text{font-family:system-ui,Arial,sans-serif;fill:#284155;font-size:15px}.plot .small{font-size:12px;fill:#648092}.plot .axis{stroke:#577083;stroke-width:1.5}.plot .grid{stroke:#dbe5ed;stroke-width:1}.plot .halo{paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}.plot .curve{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.plot .guide{fill:none;stroke-width:1.4;stroke-dasharray:5 5}.plot .dim{stroke-width:2.5;fill:none}.under{font-size:13px;line-height:1.6;border-top:1px solid #e3ebf1;padding-top:10px;margin-top:4px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.eq{font-family:Georgia,'Times New Roman',serif;color:#253d50;font-size:18px;line-height:1.6}.reactions{display:grid;gap:11px}.react{border-left:4px solid;padding:8px 10px;border-radius:5px;background:#f6f8fa}.react span{font-size:12px;color:#526b7e;display:block}.react .eq{font-size:16px;overflow-wrap:anywhere}.formula{font-size:13px;line-height:1.55}.model{font-size:12px;color:#546d80;line-height:1.6}.model summary{cursor:pointer;font-weight:650;color:#385c76}.model p{margin:6px 0}.hidden{display:none!important}.foot{font-size:11px;color:#668093;margin:12px 0 0}.mobilehint{display:none}.data-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.data-table th{color:#536b7d;font-weight:600;text-align:left;background:#f2f6f8}.data-table td,.data-table th{padding:7px 5px;border-bottom:1px solid #e3ebf1;vertical-align:middle}.data-table td:not(:first-child),.data-table th:not(:first-child){text-align:right}.bar{height:18px;background:#e6edf2;border-radius:5px;overflow:hidden;display:flex;margin:7px 0 4px}.bar div{height:100%;transition:width .1s}.barlabel{display:flex;justify-content:space-between;gap:5px;font-size:12px}.percentage{font-size:25px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}.formula strong{font-variant-numeric:tabular-nums}.plot .anote{font-size:13px;font-weight:650}.sectionlabel{font-size:12px;color:#60798e;margin-top:12px;font-weight:650}
+@media(max-width:1100px){.layout{grid-template-columns:245px minmax(0,1fr)}.twocol{grid-template-columns:1fr}}@media(max-width:760px){main{padding:10px}.layout{grid-template-columns:1fr}.controls{position:static}.card{padding:12px}.stats{grid-template-columns:1fr 1fr}.plot{min-width:660px}.plot.smallplot{min-width:0}.mobilehint{display:block;font-size:11px;color:#577085;margin:3px 0}.legend{font-size:12px}.rangevalue{font-size:20px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.course-nav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.course-nav a{background:#fff;border:1px solid #cddce5;border-radius:7px;padding:9px 13px;color:#28526e;text-decoration:none;font:600 13px system-ui,sans-serif}.course-nav a:hover{background:#e4f0f7}.course-nav a:focus-visible{outline:3px solid #82c5f3;outline-offset:2px}
+</style></head>
+<body><main><nav class="course-nav" aria-label="Navigation du cours"><a href="index.html">← Animations du cours</a><a href="../">← Tous les cours</a></nav><div class="eyebrow">Lycée <span class="sc">Hoche</span> · PSI* · H. <span class="sc">George</span></div><h1>Cas des réactions forcées : électrolyse</h1><p class="sub">Courbes intensité-potentiel · Exemples des pages 25 et 26</p>
+<div class="seg" role="group" aria-label="Exemple du cours"><button id="na" aria-pressed="true">Chlorure de sodium · p. 25</button><button id="zn" aria-pressed="false">Electrolyse du zinc · p. 26</button></div>
+<div class="layout"><aside class="card controls"><h2 id="controltitle"></h2><p class="note" id="conditions"></p><label for="voltage">Tension imposée U<sub>AC</sub></label><output class="rangevalue" id="uv"></output><input id="voltage" type="range" min="0" max="4.5" step=".001" value="2.32"><div class="ends"><span>0 V</span><span id="maxu">4,5 V</span></div>
+<label for="resistance">Résistance interne r</label><output class="rangevalue" id="rv"></output><input id="resistance" type="range" min="0" max="120" step="1" value="0"><div class="ends"><span>0 Ω</span><span>120 Ω</span></div>
+<div class="divider"></div><div class="seg"><button id="below">Sous le seuil</button><button id="active">Réaction principale</button><button id="both">Réactions simultanées</button><button id="sweep">▶ Balayer</button><button id="reset">Réinitialiser</button></div>
+<div class="callout" id="status"></div><div class="sectionlabel">Lecture du graphe</div><p class="note">Les courants sont signés : i<sub>A</sub> = +I, i<sub>C</sub> = −I. Les contributions de même signe s’additionnent à une même électrode.</p>
+<p class="note">Modèle théorique à composition constante, non destiné à une mise en œuvre expérimentale.</p></aside>
+<section class="workspace"><article class="card"><h2>Courbes intensité-potentiel</h2><div class="stats"><div class="stat"><span>Intensité I</span><strong id="metricI"></strong><span class="small">Courant de cellule</span></div><div class="stat"><span>E<sub>A</sub> · anode</span><strong id="metricA"></strong><span id="anmat" class="small"></span></div><div class="stat"><span>E<sub>C</sub> · cathode</span><strong id="metricC"></strong><span id="catmat" class="small"></span></div><div class="stat primary"><span>U<sub>AC</sub> imposée</span><strong id="metricU"></strong><span id="ohm" class="small"></span></div></div>
+<div class="legend" id="legend"></div><p class="mobilehint">Faire glisser horizontalement le graphique pour lire les potentiels.</p><div class="plotwrap"><svg id="polar" class="plot" viewBox="0 0 960 435" role="img" aria-label="Courbes intensité-potentiel et flèche de tension"></svg></div><div class="under" id="reading"></div></article>
+<div class="twocol"><article class="card"><h2>Potentiels et surtensions à vide</h2><table class="data-table"><thead><tr><th>Réaction</th><th>E<sub>eq</sub> (V)</th><th>η<sup>0</sup> (V)</th><th>Seuil (V)</th></tr></thead><tbody id="data"></tbody></table><div class="callout" id="threshold"></div></article>
+<article class="card"><h2 id="detailtitle"></h2><div id="detail"></div><svg id="smallplot" class="plot smallplot" viewBox="0 0 560 270" role="img" aria-label="Détail des courbes et des réactions en compétition"></svg></article></div>
+<div class="twocol"><article class="card"><h2>Courants partiels et réactions</h2><div class="reactions" id="reactions"></div><div class="under" id="balance"></div></article><article class="card" id="faradaycard"><h2 id="faradaytitle"></h2><div id="faraday"></div></article></div>
+<details class="card model"><summary>Hypothèses et paramètres illustratifs</summary><p id="assumptions"></p><p>Le seuil à vide est modélisé par l’addition du potentiel d’équilibre et de la surtension signée. Les courants partiels sont des fonctions monotones de l’excès au-delà du seuil. Un palier de diffusion idéalisé est utilisé lorsque pertinent ; la somme des courants partiels fixe le courant total. La chute ohmique rI ne se lit pas sur les courbes i(E). Le pH, les activités, les électrodes et leur état de surface sont supposés constants. Les courants absolus, les pentes et les paliers ne sont pas fournis dans le cours et sont purement illustratifs.</p><p>Source : cours d’Electrochimie, H. George, p. 25–26 et tracés manuscrits associés. La réduction du sodium métallique n’est pas une réaction soutenable en milieu aqueux ; son potentiel est montré à titre de comparaison thermodynamique. Les réactions du graphite lui-même sont hors du modèle simplifié du cours.</p></details>
+</section></div><p class="foot">Animation autonome · Version de travail hors ligne</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const red='#bd423f',green='#107d69',blue='#176ba4',purple='#8544a1',gray='#7b91a1';
+const fmt=(n,d=2)=>{if(Math.abs(n)<.5*10**(-d))n=0;return Number(n).toFixed(d).replace('.',',').replace('-','−')};
+const signed=n=>(n>0?'+':'')+fmt(n);
+const pos=x=>Math.max(0,x);
+const lim=(d,Imax,width)=>Imax*Math.min(1,Math.pow(pos(d)/width,1.3));
+const water=(d,scale,width)=>scale*Math.expm1(Math.min(12,pos(d)/width));
+const sub=(base,idx)=>base+'<tspan baseline-shift="sub" font-size="70%">'+idx+'</tspan>';
+const text=(x,y,t,attrs='')=>'<text x="'+x+'" y="'+y+'" '+attrs+'>'+t+'</text>';
+const line=(x1,y1,x2,y2,attrs='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" '+attrs+'/>';
+const circle=(x,y,r,attrs='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attrs+'/>';
+let mode='na',timer=null,phase=0;
+function config(){
+ if(mode==='na')return {title:'NaCl(aq) · pH = 7',an:'Graphite',cat:'Fer',conditions:'Solution aqueuse de chlorure de sodium, 1 mol·L⁻¹ · pH = 7 · anode graphite · cathode fer.',a:[
+ {name:'Cl⁻ → Cl₂',eq:1.36,eta:0,color:green,fn:d=>lim(d,8,.085),reaction:'2 Cl⁻ → Cl₂ + 2 e⁻'},
+ {name:'H₂O → O₂',eq:.81,eta:.60,color:red,fn:d=>water(d,1.5,.18),reaction:'2 H₂O → O₂ + 4 H⁺ + 4 e⁻'}
+ ],c:[{name:'H₂O → H₂',eq:-.42,eta:-.40,color:red,fn:d=>water(d,4,.28),reaction:'2 H₂O + 2 e⁻ → H₂ + 2 OH⁻'}],excluded:{name:'Na⁺ / Na',eq:-2.71,eta:null},maxU:4.5,xmin:-3.05,xmax:2.60};
+ return {title:'ZnSO₄(aq) · pH = 0',an:'Aluminium passivé',cat:'Plomb',conditions:'Solution de sulfate de zinc, 1 mol·L⁻¹ · pH = 0 · anode Al passivé · cathode Pb.',a:[
+ {name:'H₂O → O₂',eq:1.23,eta:.70,color:red,fn:d=>water(d,5,.25),reaction:'2 H₂O → O₂ + 4 H⁺ + 4 e⁻'}
+ ],c:[
+ {name:'Zn²⁺ → Zn',eq:-.76,eta:-.10,color:green,fn:d=>lim(d,9,.24),reaction:'Zn²⁺ + 2 e⁻ → Zn(s)'},
+ {name:'H₂O / H⁺ → H₂',eq:0,eta:-1.40,color:red,fn:d=>water(d,4,.22),reaction:'2 H⁺ + 2 e⁻ → H₂'}
+ ],maxU:5.5,xmin:-2.1,xmax:3.1};
+}
+function threshold(b){return b.eq+b.eta}
+function currents(bs,E,anode){return bs.map(b=>b.fn(anode?E-threshold(b):threshold(b)-E))}
+function sum(a){return a.reduce((x,y)=>x+y,0)}
+function current(bs,E,anode){return sum(currents(bs,E,anode))}
+function limits(c){return{A0:Math.min(...c.a.map(threshold)),C0:Math.max(...c.c.map(threshold))}}
+function inverseA(c,I){let {A0}=limits(c);if(I===0)return A0;if(c.a.length===1)return A0+.25*Math.log1p(I/5);let lo=A0,hi=A0+6;for(let k=0;k<48;k++){let mid=(lo+hi)/2;if(current(c.a,mid,true)<I)lo=mid;else hi=mid}return(lo+hi)/2}
+function inverseC(c,I){let {C0}=limits(c);if(I===0)return C0;let lo=C0-6,hi=C0;for(let k=0;k<48;k++){let mid=(lo+hi)/2;if(current(c.c,mid,false)>I)lo=mid;else hi=mid}return(lo+hi)/2}
+function Uof(c,I,r){return inverseA(c,I)-inverseC(c,I)+r*I/1000}
+function solve(c,U,r){
+ const {A0,C0}=limits(c); const U0=A0-C0;
+ if(U<=U0+1e-10)return {I:0,Ea:null,Ec:null,U,r,U0,A0,C0,a:c.a.map(()=>0),c:c.c.map(()=>0)};
+ // Solve in cathode potential to preserve stationary current even on a diffusion plateau.
+ let lo=A0-U,hi=C0;
+ for(let k=0;k<48;k++){let Ec=(lo+hi)/2,I=current(c.c,Ec,false),Ea=inverseA(c,I);if(Ea-Ec+r*I/1000>U)lo=Ec;else hi=Ec}
+ const Ec=(lo+hi)/2,I=current(c.c,Ec,false),Ea=inverseA(c,I);
+ return {I,Ea,Ec,U,r,U0,A0,C0,a:currents(c.a,Ea,true),c:currents(c.c,Ec,false)};
+}
+function legendItem(color,label,dash=false){return '<span class="leg"><i class="sample" style="border-color:'+color+';border-top-style:'+(dash?'dashed':'solid')+'"></i>'+label+'</span>'}
+function path(fn,x,y,lo,hi,N=650){let s='';for(let j=0;j<=N;j++){let E=lo+(hi-lo)*j/N;s+=(j?'L':'M')+x(E).toFixed(2)+' '+y(fn(E)).toFixed(2)+' '}return s}
+function plot(c,p){
+ const {I,Ea,Ec,r,U}=p, xmin=I?Math.min(c.xmin,Math.floor((Ec-.25)*2)/2):c.xmin,xmax=I?Math.max(c.xmax,Math.ceil((Ea+.25)*2)/2):c.xmax,x=E=>86+(E-xmin)/(xmax-xmin)*836;
+ const Ymax=Math.max(20,Math.ceil(I*1.12/10)*10), y=i=>198-i/Ymax*150;
+ let s='<defs><clipPath id="clip"><rect x="86" y="48" width="836" height="300"/></clipPath><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6Z" fill="'+purple+'"/></marker><marker id="etaArr" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="'+red+'"/></marker><marker id="etaArrZn" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="'+green+'"/></marker></defs>';
+ for(let k=Math.ceil(xmin*2);k<=Math.floor(xmax*2);k++){let E=k/2;s+=line(x(E),48,x(E),348,'class="grid"')+text(x(E),369,fmt(E,1),'class="small" text-anchor="middle"')}
+ for(let f of [-1,-.5,0,.5,1]){s+=line(86,y(f*Ymax),922,y(f*Ymax),'class="'+(f===0?'axis':'grid')+'"')+text(76,y(f*Ymax)+4,fmt(f*Ymax,0),'class="small" text-anchor="end"')}
+ s+=line(86,48,86,348,'class="axis"')+text(86,26,'i (mA)','font-weight="700"')+text(922,26,'E (V / ESH)','text-anchor="end" font-weight="650"')+text(505,63,'Oxydation : i &gt; 0','class="small" text-anchor="middle"')+text(505,336,'Réduction : i &lt; 0','class="small" text-anchor="middle"');
+ for(const b of [...c.a,...c.c]){s+=line(x(b.eq),y(0)-15,x(b.eq),y(0)+15,'stroke="'+gray+'" stroke-width="1.5" stroke-dasharray="3 3"');s+=circle(x(threshold(b)),y(0),3.7,'fill="white" stroke="'+b.color+'" stroke-width="2"')}
+ if(c.excluded){s+=line(x(c.excluded.eq),y(0)-24,x(c.excluded.eq),y(0)+26,'stroke="'+gray+'" stroke-dasharray="4 4"')+text(x(c.excluded.eq),y(0)-30,'Na⁺/Na','text-anchor="middle" class="small halo"')+text(x(c.excluded.eq),y(0)+41,'−2,71 V · hors modèle','text-anchor="middle" class="small halo"')}
+ s+='<g clip-path="url(#clip)">';
+ const draw=(fn,col,dash=false,w=3,lo=xmin,hi=xmax)=>'<path d="'+path(fn,x,y,lo,hi)+'" class="curve" stroke="'+col+'" fill="none" style="stroke-width:'+w+'" '+(dash?'stroke-dasharray="7 5"':'')+'/>';
+ for(const b of c.a)s+=draw(E=>b.fn(E-threshold(b)),b.color,false,3,threshold(b),xmax);
+ for(const b of c.c)s+=draw(E=>-b.fn(threshold(b)-E),b.color,false,3,xmin,threshold(b));
+ if(c.excluded)s+=draw(E=>-water(c.excluded.eq-E,3,.18),gray,true,1.8,xmin,c.excluded.eq);
+ if(c.a.length>1)s+=draw(E=>current(c.a,E,true),purple,true,2.4,p.A0,xmax);
+ if(c.c.length>1)s+=draw(E=>-current(c.c,E,false),purple,true,2.4,xmin,p.C0);
+ s+='</g>';
+ if(I>0){
+ s+=line(86,y(I),922,y(I),'class="guide" stroke="'+gray+'"')+line(86,y(-I),922,y(-I),'class="guide" stroke="'+gray+'"')+text(45,y(I)+4,'+I','text-anchor="end" font-weight="700" class="halo"')+text(45,y(-I)+4,'−I','text-anchor="end" font-weight="700" class="halo"');
+ for(const [E,i,col,l,side] of [[Ea,I,blue,'A',-1],[Ec,-I,blue,'C',1]]){
+  s+=line(x(E),y(i),x(E),y(0),'class="guide" stroke="'+col+'"')+circle(x(E),y(0),3.6,'fill="'+col+'"')+circle(x(E),y(i),6.5,'fill="'+col+'" stroke="white" stroke-width="2"');
+  s+=text(x(E)+side*11,y(i)+(i>0?(y(i)<72?19:-11):(y(i)>324?-12:19)),sub('E',l)+' = '+signed(E)+' V','text-anchor="'+(side<0?'end':'start')+'" font-weight="700" class="halo"');
+ }
+ for(const [arr,E,sign] of [[p.a,Ea,1],[p.c,Ec,-1]]){const bs=sign===1?c.a:c.c;if(arr.length>1)for(let k=0;k<arr.length;k++){if(arr[k]>1e-7&&arr[k]<I-1e-7)s+=circle(x(E),y(sign*arr[k]),4.5,'fill="white" stroke="'+bs[k].color+'" stroke-width="2"')}}
+ const xa=x(Ec),xb=x(Ea),Y=404,xm=(xa+xb)/2;
+ s+=line(xa,Y-13,xa,Y+8,'stroke="'+purple+'" stroke-width="1.6"')+line(xb,Y-13,xb,Y+8,'stroke="'+purple+'" stroke-width="1.6"')+line(xa+3,Y,xb-3,Y,'class="dim" stroke="'+purple+'" marker-start="url(#arr)" marker-end="url(#arr)"');
+ s+=text(xm,Y-10,sub('U','AC')+(r>0?' − rI':'')+' = '+sub('E','A')+' − '+sub('E','C')+' = '+fmt(Ea-Ec,3)+' V','text-anchor="middle" font-weight="700" style="fill:'+purple+'" class="halo"');
+ s+=text(xa,Y+17,sub('E','C'),'class="small" text-anchor="middle"')+text(xb,Y+17,sub('E','A'),'class="small" text-anchor="middle"');
+ }else{
+ const {A0,C0}=p;
+ s+=line(x(C0),y(0),x(A0),y(0),'stroke="'+gray+'" stroke-width="4" stroke-dasharray="5 6"');
+ s+=text(505,405,'Courant nul : positions des points A et C non uniques','text-anchor="middle" font-weight="650" class="halo"');
+ }
+
+ // Signed zero-current overpotentials, matched to the course data.
+ const etaArrows=mode==='na'?[[c.a[1],'a',126,111,144,''],[c.c[0],'c',270,292,254,'']]:
+ [[c.a[0],'a',98,83,116,'(H₂O)'],[c.c[0],'c',98,83,116,'(Zn²⁺)'],[c.c[1],'c',305,327,289,'(H₂O)']];
+ for(const [b,index,Y,labelY,endY,which] of etaArrows){
+   const xe=x(b.eq),xt=x(threshold(b)),xm=(xe+xt)/2,col=b.color,marker=col===green?'etaArrZn':'etaArr';
+   s+=line(xe,y(0),xe,Y,'stroke="'+col+'" stroke-width="1.25" stroke-dasharray="3 4" opacity=".8"')+line(xt,y(0),xt,Y,'stroke="'+col+'" stroke-width="1.25" stroke-dasharray="3 4" opacity=".8"');
+   s+=line(xe,Y-5,xe,Y+5,'stroke="'+col+'" stroke-width="1.7"');
+   s+=line(xe,Y,xt,Y,'class="eta-dim" stroke="'+col+'" stroke-width="2.1" marker-end="url(#'+marker+')"');
+   const eta='η<tspan baseline-shift="sub" font-size="70%">'+index+'</tspan><tspan baseline-shift="super" font-size="70%">0</tspan>';
+   s+=text(xm,labelY,eta+which+' = '+signed(b.eta)+' V','text-anchor="middle" font-weight="700" class="halo" style="fill:'+col+'"');
+   const short=Math.abs(xe-xt)<53,eqSide=xe<xt?-1:1,attr='class="small halo" style="fill:'+col+'"';
+   s+=text(xe+(short?eqSide*5:0),endY,signed(b.eq)+' V','text-anchor="'+(short?(eqSide<0?'end':'start'):'middle')+'" '+attr)+text(xt-(short?eqSide*5:0),endY,signed(threshold(b))+' V','text-anchor="'+(short?(eqSide<0?'start':'end'):'middle')+'" '+attr);
+ }
+ $('polar').innerHTML=s;
+}
+function detailPlot(c,p){
+ let s='';
+ const x0=57,x1=532,y0=20,y1=225;
+ if(mode==='na'){
+  const lo=1.30,hi=1.75,x=E=>x0+(E-lo)/(hi-lo)*(x1-x0),Y=20,y=i=>y1-i/Y*(y1-y0);
+  s='<defs><clipPath id="smallclip"><rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'"/></clipPath></defs>';
+  for(let i=0;i<=20;i+=5)s+=line(x0,y(i),x1,y(i),'class="grid"')+text(x0-8,y(i)+4,fmt(i,0),'class="small" text-anchor="end"');
+  for(let i=130;i<=175;i+=5)s+=line(x(i/100),y0,x(i/100),y1,'class="grid"')+text(x(i/100),y1+18,fmt(i/100,2),'class="small" text-anchor="middle"');
+  s+=line(x0,y0,x0,y1,'class="axis"')+line(x0,y1,x1,y1,'class="axis"')+text(x0,13,'i (mA)','font-weight="700"')+text(x1,265,'E (V)','text-anchor="end" font-weight="650"');
+  s+='<g clip-path="url(#smallclip)">';
+  for(const b of c.a)s+='<path d="'+path(E=>b.fn(E-threshold(b)),x,y,Math.max(lo,threshold(b)),hi)+'" class="curve" fill="none" stroke="'+b.color+'"/>';
+  s+='<path d="'+path(E=>current(c.a,E,true),x,y,Math.max(lo,p.A0),hi)+'" class="curve" fill="none" stroke="'+purple+'" stroke-dasharray="7 5"/>';
+  if(p.I>0&&p.Ea>=lo&&p.Ea<=hi&&p.I<=Y)s+=line(x(p.Ea),y0,x(p.Ea),y1,'class="guide" stroke="'+blue+'"')+circle(x(p.Ea),y(p.I),5.5,'fill="'+blue+'" stroke="white" stroke-width="1.8"');
+  s+='</g>';
+  for(const b of c.a){let a=threshold(b);s+=circle(x(a),y(0),3.5,'fill="'+b.color+'"')+text(x(a),y(0)-10,fmt(a),'text-anchor="middle" class="small halo"')}
+ }else{
+  const lo=p.U0,hi=c.maxU,x=U=>x0+(U-lo)/(hi-lo)*(x1-x0),y=eta=>y1-eta*(y1-y0);
+  for(let i=0;i<=4;i++)s+=line(x0,y(i/4),x1,y(i/4),'class="grid"')+text(x0-8,y(i/4)+4,fmt(i*25,0),'class="small" text-anchor="end"');
+  for(let U=Math.ceil(lo*2)/2;U<=hi;U+=.5)s+=line(x(U),y0,x(U),y1,'class="grid"')+text(x(U),y1+18,fmt(U,1),'class="small" text-anchor="middle"');
+  s+=line(x0,y0,x0,y1,'class="axis"')+line(x0,y1,x1,y1,'class="axis"')+text(x0,13,'ρ<tspan baseline-shift="sub" font-size="70%">F</tspan> (%)','font-weight="700"')+text(x1,265,sub('U','AC')+' (V)','text-anchor="end" font-weight="650"');
+  let d='';for(let i=1;i<=110;i++){let U=lo+(hi-lo)*i/110,q=solve(c,U,p.r);d+=(i===1?'M':'L')+x(U).toFixed(2)+' '+y(q.I?q.c[0]/q.I:0).toFixed(2)+' '}
+  s+='<path d="'+d+'" class="curve" stroke="'+green+'" fill="none"/>';
+  if(p.I>0)s+=line(x(p.U),y0,x(p.U),y1,'class="guide" stroke="'+blue+'"')+circle(x(p.U),y(p.c[0]/p.I),5.5,'fill="'+green+'" stroke="white" stroke-width="2"');
+ }
+ $('smallplot').innerHTML=s;
+}
+function bar(arr,bs,I){return '<div class="bar" aria-label="Répartition du courant">'+arr.map((q,k)=>'<div style="background:'+bs[k].color+';width:'+(I?100*q/I:0)+'%"></div>').join('')+'</div>'+arr.map((q,k)=>'<div class="barlabel"><span style="color:'+bs[k].color+'">'+bs[k].name+'</span><b>'+fmt(q,2)+' mA</b></div>').join('')}
+function update(){
+ const c=config(),U=+$('voltage').value,r=+$('resistance').value,p=solve(c,U,r),I=p.I;
+ $('controltitle').textContent=c.title;$('conditions').textContent=c.conditions;$('voltage').max=c.maxU;$('maxu').textContent=fmt(c.maxU,1)+' V';$('uv').textContent=fmt(U,3)+' V';$('rv').textContent=fmt(r,0)+' Ω';
+ $('na').setAttribute('aria-pressed',mode==='na');$('zn').setAttribute('aria-pressed',mode==='zn');
+ $('metricI').textContent=fmt(I,3)+' mA';$('metricA').textContent=I?signed(p.Ea)+' V':'—';$('metricC').textContent=I?signed(p.Ec)+' V':'—';$('anmat').textContent=c.an;$('catmat').textContent=c.cat;$('metricU').textContent=fmt(U,3)+' V';$('ohm').textContent='rI = '+fmt(r*I/1000,3)+' V';
+ $('legend').innerHTML=[...c.a,...c.c].map(b=>legendItem(b.color,b.name)).join('')+legendItem(purple,'Courant total (électrode à réactions multiples)',true)+legendItem(gray,'Potentiels d’équilibre (repères) ',true)+(c.excluded?legendItem(gray,'Na⁺/Na (branche théorique, non retenue)',true):'');
+ let html='';for(const b of [...c.a,...c.c])html+='<tr><td style="color:'+b.color+'">'+b.name+'</td><td>'+signed(b.eq)+'</td><td>'+signed(b.eta)+'</td><td><b>'+signed(threshold(b))+'</b></td></tr>';
+ if(c.excluded)html+='<tr><td>Na⁺ / Na</td><td>'+signed(c.excluded.eq)+'</td><td>—</td><td>hors modèle</td></tr>';
+ $('data').innerHTML=html;
+ $('threshold').innerHTML=mode==='na'?'Pour les réactions Cl⁻/Cl₂ et H₂O/H₂ : écart d’équilibre U<sub>S</sub> = 1,36 − (−0,42) = <b>1,78 V</b>. Avec les surtensions à vide : <b>1,36 − (−0,82) = 2,18 V</b>. Pour l’électrolyse de l’eau seule, l’écart thermodynamique vaut 0,81 − (−0,42) = 1,23 V. La surtension déplace sa branche anodique de 0,81 à 1,41 V.':'Pour le dépôt de Zn : 1,93 − (−0,86) = <b>2,79 V</b> (seuil cinétique à courant nul dans ce modèle). Dans l’exemple, rI = 0,70 V, d’où <b>U<sub>AC</sub> ≥ 3,49 V</b> pour la réaction recherchée. Ce n’est pas une chute constante lorsque I varie.';
+ $('reading').innerHTML=I?'Les points A et C vérifient i<sub>A</sub> = +I et i<sub>C</sub> = −I. &nbsp; E<sub>A</sub> − E<sub>C</sub> = <b>'+fmt(p.Ea-p.Ec,3)+' V</b>. &nbsp; <b>U<sub>AC</sub> = E<sub>A</sub> − E<sub>C</sub> + rI = '+fmt(p.Ea-p.Ec,3)+' + '+fmt(r*I/1000,3)+' = '+fmt(U,3)+' V.</b>':'Le courant est nul tant que U<sub>AC</sub> ≤ '+fmt(p.U0,2)+' V (première combinaison de seuils de ce modèle). A et C ne sont pas déterminés de façon unique à courant nul.';
+ $('status').innerHTML=!I?'Courant nul : aucun point de fonctionnement à courant non nul.':mode==='na'?(p.a[1]>1e-8?'A l’anode, l’oxydation de l’eau et celle des ions chlorure contribuent au courant.':'L’oxydation des ions chlorure intervient dans ce modèle ; la réduction de l’eau a lieu à la cathode.'):(p.c[1]>1e-8?'Le courant cathodique se répartit entre dépôt de zinc et formation de H₂.':'Le courant cathodique sert au dépôt du zinc dans ce modèle.');
+ $('reactions').innerHTML='<div class="react" style="border-color:'+blue+'"><span>Anode (+) · i<sub>A</sub> = +I</span>'+c.a.map(b=>'<div class="eq">'+b.reaction+'</div>').join('')+bar(p.a,c.a,I)+'</div><div class="react" style="border-color:'+blue+'"><span>Cathode (−) · i<sub>C</sub> = −I</span>'+c.c.map(b=>'<div class="eq">'+b.reaction+'</div>').join('')+bar(p.c,c.c,I)+'</div>';
+ $('balance').innerHTML='Conservation du courant : Σi<sub>A</sub> = +'+fmt(sum(p.a),3)+' mA ; Σi<sub>C</sub> = −'+fmt(sum(p.c),3)+' mA.';
+ if(mode==='na'){
+ $('detailtitle').textContent='Zoom sur la compétition anodique';$('detail').innerHTML='<p class="note">Les deux départs sont très proches (écart de 0,05 V). Les courbes verte et rouge sont les contributions ; la courbe violette est leur somme.</p>';
+ $('faradaytitle').textContent='Interprétation';$('faraday').innerHTML='<p class="formula">Le classement des potentiels d’équilibre seul privilégierait l’oxydation de l’eau. La surtension anodique de l’eau déplace sa branche vers les potentiels croissants.</p><p class="formula">La réduction de l’eau précède thermodynamiquement celle de Na⁺ ; le sodium métallique n’est pas stable en solution aqueuse.</p><p class="formula">Les contributions calculées sont schématiques : une électrolyse réelle peut présenter des produits simultanés.</p>';
+ $('assumptions').textContent='Page 25 : données du cours reprises sans modification, avec la convention 0,06 V par unité de pH du tracé manuscrit. Modèle : surtension à vide de Cl⁻ supposée nulle faute de valeur fournie ; palier illustratif du chlorure 8 mA. La branche Na⁺/Na en tirets est une extrapolation théorique exclue du calcul des courants en milieu aqueux.';
+ }else{
+ const eta=I?p.c[0]/I:null;
+ const production=p.c[0]/1000*65*3600/(2*96485)*1000;
+ $('detailtitle').textContent='Rendement faradique du zinc';$('detail').innerHTML='<div class="percentage">'+(eta===null?'Indéfini':fmt(100*eta,1)+' %')+'</div><p class="formula">ρ<sub>F</sub> = I<sub>Zn</sub> / I'+(I?' = '+fmt(p.c[0],3)+' / '+fmt(I,3):' (I = 0)')+'</p>';
+ $('faradaytitle').textContent='Loi de Faraday et énergie';
+ $('faraday').innerHTML='<div class="eq">m = ρ<sub>F</sub> I Δt M<sub>Zn</sub> /(2F)</div><p class="formula">M<sub>Zn</sub> = 65 g·mol⁻¹ ; F = 96 485 C·mol⁻¹.</p><p class="formula">Débit illustratif de zinc : <b>'+fmt(production,2)+' mg·h⁻¹</b>.</p><div class="eq">W/m = 2 F U<sub>AC</sub> /(ρ<sub>F</sub> M<sub>Zn</sub>)</div><p class="formula">Au point choisi : <b>'+(eta?fmt(2*96485*U/(eta*.065)/3.6e6,3)+' kWh·kg⁻¹':'—')+'</b>.</p><div class="callout">Application de la page 26 : avec U = 3,49 V (borne inférieure du cours) et ρ<sub>F</sub> = 0,90, l’énergie correspondante est d’environ <b>'+fmt(2*96485*3.49/(.9*.065)/3.6e6,2)+' kWh·kg⁻¹</b>.</div>';
+ $('assumptions').textContent='Page 26 : données du cours reprises (E° Zn²⁺/Zn = −0,76 V ; ηc⁰(Zn²⁺) = −0,10 V ; ηa⁰(H₂O) = +0,70 V ; chute ohmique de référence 0,70 V ; sulfate non électroactif dans le modèle). Le seuil de réduction de l’eau sur Pb n’étant pas chiffré, il est choisi à −1,40 V pour rendre visible le palier du zinc avant le dégagement de H₂ (seuil cinétique apparent, valeur pédagogique arrondie ; les surtensions mesurées dépendent notamment du courant et de la surface). Le palier illustratif du zinc est 9 mA, atteint à −1,10 V ; il précède de 0,30 V le seuil de réduction de l’eau. Le préréglage de référence choisit r = 70 Ω et I = 10 mA pour illustrer rI = 0,70 V et un rendement voisin de 90 % ; ces valeurs ne sont pas des données du cours.';
+ }
+ plot(c,p);detailPlot(c,p);
+}
+function stop(){if(timer){clearInterval(timer);timer=null}$('sweep').textContent='▶ Balayer'}
+function setVoltage(V){$('voltage').value=Math.min(+$('voltage').max,Math.max(0,V));update()}
+const REF_R=70, REF_I=700/REF_R;
+function setMode(m){stop();mode=m;$('resistance').value=m==='na'?0:REF_R;const c=config();$('voltage').max=c.maxU;if(m==='na'){const E=1.395,I=current(c.a,E,true);setVoltage(E-inverseC(c,I))}else setVoltage(Uof(c,REF_I,REF_R))}
+for(const m of ['na','zn'])$(m).onclick=()=>{setMode(m);history.replaceState(null,'',m==='zn'?'#zinc':'#nacl')};
+for(const id of ['voltage','resistance'])$(id).addEventListener('input',()=>{stop();update()});
+$('below').onclick=()=>{stop();const c=config(),{A0,C0}=limits(c);setVoltage(A0-C0-.25)};
+$('active').onclick=()=>{stop();const c=config(),r=+$('resistance').value;if(mode==='na'){const Ea=1.39,I=current(c.a,Ea,true);setVoltage(Ea-inverseC(c,I)+r*I/1000)}else{const start=threshold(c.c[0]),end=threshold(c.c[1]),plateau=start-.24,Ec=end<plateau?(plateau+end)/2:(start+end)/2,I=current(c.c,Ec,false);setVoltage(inverseA(c,I)-Ec+r*I/1000)}};
+$('both').onclick=()=>{stop();const c=config(),r=+$('resistance').value;if(mode==='na'){const Ea=1.60,I=current(c.a,Ea,true);setVoltage(Ea-inverseC(c,I)+r*I/1000)}else{const Ec=Math.min(-1.3,threshold(c.c[1])-.12),I=current(c.c,Ec,false);setVoltage(inverseA(c,I)-Ec+r*I/1000)}};
+$('sweep').onclick=()=>{if(timer){stop();return}const c=config();phase=0;const start=+$('voltage').value>c.maxU-.02?0:+$('voltage').value;$('sweep').textContent='❚❚ Pause';timer=setInterval(()=>{phase+=.018;let val=start+phase*.6;if(val>=c.maxU){setVoltage(c.maxU);stop()}else setVoltage(val)},35)};
+$('reset').onclick=()=>setMode(mode);
+const modeFromHash=()=>location.hash==='#zinc'?'zn':'na';
+window.addEventListener('hashchange',()=>setMode(modeFromHash()));
+setMode(modeFromHash());
+</script></body></html>
